@@ -6,10 +6,18 @@
       <section class="hero">
         <div class="hero-copy">
           <h1>Look up. We’ll keep your place.</h1>
-          <p>A quiet train companion. Pick two places, watch your train move between them, then look out of the window. Coming soon to Android.</p>
+          <p>A quiet train companion. It follows your journey, so you can look out of the window. Coming soon to Android.</p>
           <div class="hero-actions"><a class="button" href="#wishlist">Join the wishlist</a><a class="button quiet" href="#journey">Take the ride</a></div>
         </div>
-        <div class="hero-map"><img src="/assets/network.webp" width="1340" height="1176" alt="A hand drawn railway map of a made up place. Ten colored lines cross a pale river, with small trains on the lines and people waiting beside them." fetchpriority="high" /></div>
+        <div class="hero-map" tabindex="0" role="group" aria-label="Railway map. Arrow keys move it. Plus and minus change how close you are.">
+          <picture><source media="(min-width: 53.75rem), (min-width: 36rem) and (max-height: 32rem)" srcset="/assets/platform-broad.webp" /><img src="/assets/platform-phone.webp" width="848" height="1000" alt="A hand drawn green train stands at a platform. Small black dots, the passengers, walk to its open carriages. A red and a plum line pass close by." fetchpriority="high" /></picture>
+        </div>
+        <div class="map-tools" role="group" aria-label="Map">
+          <button class="tool" type="button" data-any>Follow a train</button>
+          <button class="tool square" type="button" data-zoom="0.5" aria-label="Closer">{{plusIcon}}</button>
+          <button class="tool square" type="button" data-zoom="-0.5" aria-label="Wider">{{minusIcon}}</button>
+          <button class="tool square" type="button" data-again aria-label="Watch the train leave again" hidden>{{againIcon}}</button>
+        </div>
         <div class="picker">
           <h2 id="picker-title">Follow a train</h2>
           <ul aria-labelledby="picker-title">{{picker}}</ul>
@@ -42,51 +50,50 @@
     </div>
   </div>
 
-  <section class="section"><div class="wrap">
+  <section class="section does in-green"><div class="wrap does-grid">
     <h2>What it does, and what it leaves alone</h2>
-    <div class="does">
-      <div><h3>In the app we’re building</h3><ul>
-        <li>{{tick}}<span>Follows your train by GPS when you start from your own location.</span></li>
-        <li>{{tick}}<span>Shows a moving preview when GPS is off or can’t be found.</span></li>
-        <li>{{tick}}<span>Finds places around the world by name, or by a press on the map. Ten large stations in India are built in.</span></li>
-        <li>{{tick}}<span>Shows time left, distance left and speed. You can pause, follow the train or change the map.</span></li>
-        <li>{{tick}}<span>Keeps your last route on the phone.</span></li>
-      </ul></div>
-      <div><h3>Not in it</h3><ul>
-        <li>{{cross}}<span>Tickets, seat numbers or platform changes.</span></li>
-        <li>{{cross}}<span>Railway timetables or live delays. The time left is our estimate from distance and speed.</span></li>
-        <li>{{cross}}<span>The exact track. The line is a drawn curve between your two places.</span></li>
-        <li>{{cross}}<span>Accounts, ads or analytics.</span></li>
-      </ul></div>
-    </div>
+    <div class="does-line"><h3>In the app we’re building</h3><ul class="stops">
+      <li>Follows your train by GPS when you start from your own location.</li>
+      <li>Shows a moving preview when GPS is off or can’t be found.</li>
+      <li>Finds places around the world by name, or by a press on the map. Ten large stations in India are built in.</li>
+      <li>Shows time left, distance left and speed. You can pause, follow the train or change the map.</li>
+      <li>Keeps your last route on the phone.</li>
+    </ul></div>
+    <div class="does-siding"><h3>Not in it</h3><ul class="stops shut">
+      <li>Tickets, seat numbers or platform changes.</li>
+      <li>Railway timetables or live delays. The time left is our estimate from distance and speed.</li>
+      <li>The exact track. The line is a drawn curve between your two places.</li>
+      <li>Accounts, ads or analytics.</li>
+    </ul>{{bufferIcon}}</div>
   </div></section>
 
-  <section class="section"><div class="wrap stays">
-    <p class="big">Your location moves a small train on your own screen. It isn’t sent to us, because there is no Windowseat server to send it to.</p>
-    <div>
+  <section class="section stays in-plum"><div class="wrap stays-grid">
+    <div class="scene stays-art" data-scene="phone"><img src="/assets/phone.webp" width="600" height="1000" alt="{{phoneAlt}}" loading="lazy" /></div>
+    <div class="stays-words">
+      <h2>Your journey stays on your phone</h2>
+      <p class="lead">Your location moves a small train on your own screen. It isn’t sent to us, because there is no Windowseat server to send it to.</p>
       <p>The app does need the internet for map pictures, place search and its lettering. The services behind them see the area or the words you ask for.</p>
       <p>This website is separate from the app. It keeps an email address only if you join the wishlist. <a href="/privacy">Read the privacy page</a></p>
     </div>
   </div></section>
 
-  <section class="section"><div class="wrap">
-    <h2>For your next train</h2>
+  <section class="section notes"><div class="wrap">
+    <div class="notes-head"><h2>For your next train</h2><p><a href="/blog">All notes</a></p></div>
     <div class="latest">{{latest}}</div>
-    <p class="latest-more"><a href="/blog">All notes</a></p>
   </div></section>
 
-  <section class="section"><div class="wrap">
-    <h2>Before you ask</h2>
+  <section class="section asked in-orange"><div class="wrap asked-grid">
+    <div class="asked-head"><h2>Before you ask</h2>{{askIcon}}</div>
     <div class="answers">{{questions}}</div>
   </div></section>
 
-  <section class="platform" id="wishlist">
-    <div class="wrap platform-grid">
-      <div class="platform-words">
-        <h2>We’ll tell you when it leaves</h2>
-        <p>There is no download yet and no date to promise. Leave your email and we’ll write when Windowseat is ready to try.</p>
-      </div>
-      <div class="slip form-card">
+  <section class="section platform in-blue" id="wishlist"><div class="wrap platform-grid">
+    <div class="platform-words">
+      <h2>We’ll tell you when it leaves</h2>
+      <p class="lead">There is no download yet and no date to promise. Leave your email and we’ll write when Windowseat is ready to try.</p>
+    </div>
+    <div class="scene platform-art" data-scene="kept"><img src="/assets/kept.webp" width="1000" height="512" alt="{{keptAlt}}" loading="lazy" /></div>
+    <div class="slip form-card">
         <form class="list-form" data-list action="/api/wishlist" method="post">
           <div><label class="field-name" for="email">Email address</label>
             <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="none" maxlength="254" required aria-describedby="email-problem" />
@@ -104,6 +111,5 @@
         </div>
       </div>
     </div>
-    <div class="scene" data-scene="platform" aria-hidden="true"></div>
-  </section>
+  </div></section>
 </main>

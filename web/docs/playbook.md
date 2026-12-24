@@ -14,10 +14,10 @@ From the [GattyWorks website playbook](https://github.com/gattyworks/website-pla
 | # | Step | Status | Why, and the evidence | Still open |
 | --- | --- | --- | --- | --- |
 | 1 | Understand | done | Read the app: features, limits and what it sends. The owner's brief of December 24, 2026 | The first line above |
-| 2 | Identity and design guide | done | `DESIGN.md`, `/design`, tokens in one file, a kit that a test opens | Owner's eye. Design prompt is off, the playbook's default |
+| 2 | Identity and design guide | done | Second pass on December 24, 2026: white paper, crisper ink, one accent for each section. `DESIGN.md`, `/design`, a kit that a test opens | Owner's eye. Design prompt is off, the playbook's default |
 | 3 | Core pages and components | doing | Home, 404, forms and shared parts. Tests for names, headings and links | Look at 320 to 2560px in a real browser |
 | 4 | Blog | done | Four notes, search, two layouts, a train beside the headings | Scheduling left out: posts go live by a merge |
-| 5 | Motion | doing | Tests for reduced motion, pause, focus and no errors in the whole story | Watch it on a phone. `smooth.mjs` |
+| 5 | Motion | doing | Tests for the opening, the camera's owner, the footer station, reduced motion, pause and focus | Watch it on a phone. `smooth.mjs` |
 | 6 | Images | done | All made by `npm run art` from our own code. Seven previews | See a shared link in a real chat |
 | 7 | Policy pages | done | Facts below | Owner to confirm the points below |
 | 8 | Forms | doing | 12 tests in Cloudflare's local runtime | One real request on the live site |
@@ -48,6 +48,8 @@ From the [GattyWorks website playbook](https://github.com/gattyworks/website-pla
 
 ## Decisions
 
+- December 24, 2026, owner, second pass: neutral white paper on every page, a much larger map on phones that shows cars and people, an opening that starts close and draws back, a camera that the visitor can take, a station as the footer, and an explaining shape for each page. Keep the journey and the window with its two passengers.
+- December 24, 2026, builder: no shader. The reason is in `DESIGN.md`.
 - December 24, 2026, owner: warm paper, live marker drawings, an original geography, no reference files in git or on the site, no en or em dashes, no outbound mail.
 - December 24, 2026, owner: Codex does browser QA, Cloudflare setup, review, merge and deploy. The builder uses no browser.
 - December 24, 2026, builder: no Turnstile, so nothing outside the site loads. `docs/deploy.md` says when to add it.

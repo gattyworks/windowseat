@@ -2,20 +2,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Path2D } from "@napi-rs/canvas";
-import { LINES, build } from "../src/art/world.mjs";
+import { LEAD, LINES, build } from "../src/art/world.mjs";
 import { simulate, rider } from "../src/art/sim.mjs";
 import { pose } from "../src/art/draw.mjs";
 import { cars, CAR, TRAIN } from "../src/art/ink.mjs";
+import { SCENES, settle, worldOf } from "../src/art/scenes.mjs";
 import { open } from "./stage.mjs";
 globalThis.Path2D = Path2D;
 
-const HOME = 'import { ride } from "./ride.mjs"; import { setStill } from "./clock.mjs"; window.start = () => ride(document.querySelector(".ride")); window.setStill = setStill;';
+const HOME = 'import { ride } from "./ride.mjs"; import { setStill } from "./clock.mjs"; window.start = () => { window.map = ride(document.querySelector(".ride")); }; window.setStill = setStill;';
 const LEG = 1.28;
 // The same sizes that home.css gives these parts.
 export const rects = (el, { width: w, height: h, scroll }) => {
   const c = el.classList, wide = w >= 860;
   if (c.contains("ride")) return { left: 0, top: -scroll, width: w, height: h * (2 + LEG * 3) };
-  if (c.contains("hero-map")) return wide ? { left: w * 0.44, top: h * 0.08 - scroll, width: w * 0.54, height: h * 0.86 } : { left: 12, top: h * 0.45 - scroll, width: w - 24, height: h * 0.38 };
+  if (c.contains("hero-map")) return wide ? { left: w * 0.4, top: h * 0.08 - scroll, width: w * 0.6, height: h * 0.92 } : { left: 0, top: h * 0.38 - scroll, width: w, height: h * 0.62 };
   if (c.contains("leg")) { const i = [...el.parentElement.querySelectorAll(".leg")].indexOf(el); return { left: 0, top: h + h * LEG * i - scroll, width: w, height: i === 3 ? h : h * LEG }; }
   return null;
 };
@@ -57,14 +58,42 @@ test("the home story draws, moves and runs from the map to the sea on a phone an
     assert.ok(stage.classList.contains("is-live")); assert.deepEqual(s.errors, []);
   }
 });
+test("the opening boards a train, stays with its last carriage around the bend and then draws back", async () => {
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const s = await begin({ width, height }), { map } = s.window, lead = map.lead(), seated = () => lead.seats.filter((p) => p && !p.going).length, first = map.eye(), early = seated();
+    assert.equal(lead.line.id, LEAD.line); assert.ok(lead.dwell > 0, "it starts with the doors open"); const car = CAR.long * first.z; assert.ok(car > width * (width < 860 ? 0.14 : 0.04), `a carriage is ${car} pixels long`);
+    let t = 0; while (lead.dwell && t < 9) { s.run(0.25); t += 0.25; } assert.ok(t > 2.5 && t < 7, `it leaves after ${t} seconds`); assert.ok(seated() > early + 8, "people got on");
+    s.run(4.5); const tail = lead.line.path.at(lead.s - (TRAIN - CAR.long) / 2), mid = map.eye(); assert.ok(Math.hypot(mid.x - tail[0], mid.y - tail[1]) < 60, "the camera is with the last carriage"); assert.ok(Math.abs(mid.z / first.z - 1) < 0.12, "and still close");
+    s.run(8); assert.equal(map.mode(), "rest"); assert.ok(map.eye().z < first.z * 0.62, "then it shows more of the network"); const rested = map.eye(); s.run(5); assert.deepEqual(map.eye(), rested, "and stands still"); assert.equal(s.document.querySelector("[data-again]").hidden, false); assert.deepEqual(s.errors, []);
+  }
+});
+test("once the reader takes the map, nothing else moves it", async () => {
+  const s = await begin({ width: 390, height: 844 }), { window, document } = s, el = document.querySelector(".hero-map"), point = (type, x, y, id = 1) => { const e = new window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }); Object.defineProperties(e, { pointerId: { value: id }, pointerType: { value: "touch" } }); el.dispatchEvent(e); };
+  s.run(1); const before = window.map.eye(); point("pointerdown", 200, 500); point("pointermove", 203, 500); assert.equal(window.map.mode(), "story", "a small tremble is not a drag");
+  point("pointermove", 205, 470); assert.equal(window.map.mode(), "story", "a scroll that starts on the map is not a drag"); point("pointercancel", 205, 470);
+  point("pointerdown", 200, 500); point("pointermove", 140, 500); assert.equal(window.map.mode(), "yours"); point("pointermove", 120, 500); s.run(2); const held = window.map.eye(); assert.ok(Math.abs(held.x - before.x) > 20); s.run(4); assert.deepEqual(window.map.eye(), held, "not while a finger is down");
+  point("pointerup", 120, 500); s.run(12); assert.deepEqual(window.map.eye(), held, "and not after it lifts");
+  point("pointerdown", 100, 500, 1); point("pointerdown", 200, 500, 2); point("pointermove", 60, 500, 1); point("pointermove", 260, 500, 2); point("pointerup", 60, 500, 1); point("pointerup", 260, 500, 2); assert.ok(window.map.eye().z > held.z * 1.4, "two fingers zoom");
+  const z = window.map.eye().z; document.querySelector('[data-zoom="-0.5"]').click(); s.run(1); assert.ok(window.map.eye().z < z * 0.7); const x = window.map.eye().x; el.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); assert.ok(window.map.eye().x > x);
+  document.querySelector("[data-again]").click(); assert.equal(window.map.mode(), "story", "the opening plays again only when asked"); assert.deepEqual(s.errors, []);
+});
+test("scrolling away in the middle of the opening goes straight to the journey", async () => {
+  const s = await begin({}); s.run(3); s.scroll(middle(0, 800)); s.run(3); assert.equal(s.window.map.mode(), "rest"); s.scroll(0); s.run(4); const eye = s.window.map.eye(); s.run(6); assert.deepEqual(s.window.map.eye(), eye); assert.deepEqual(s.errors, []);
+});
+test("the footer station has a whole visit: a train slows, people change places, it leaves and the platform is quiet", () => {
+  const def = SCENES.station, world = worldOf(def), sim = simulate(world, 5), t = sim.trains[1], stop = t.stops.find((q) => !q.dwell), seen = []; settle(def, sim);
+  for (let i = 0; i < 12 * 90; i++) { const here = t.stops[t.next] === stop, on = t.seats.filter(Boolean).length; seen.push({ here, v: t.v, dwell: t.dwell, on, walking: sim.people.filter((p) => p.stop === stop && p.going).length }); sim.step(); }
+  const arrive = seen.findIndex((q, i) => i > 20 && q.here && q.dwell > 0 && !seen[i - 1].dwell); assert.ok(arrive > 0); assert.ok(seen[arrive - 12].v < seen[arrive - 40].v, "it slows"); assert.ok(seen.slice(arrive, arrive + 80).some((q) => q.walking > 2), "people get off");
+  const away = seen.findIndex((q, i) => i > arrive && !q.dwell); assert.ok(away - arrive > 40 && away - arrive < 180, `it stays ${(away - arrive) / 12} seconds`); assert.ok(seen.slice(away + 60, away + 100).some((q) => q.walking === 0), "then the platform settles");
+});
 test("following a train works from its button and ends with Escape", async () => {
   const s = await begin({}), { document, window } = s, chip = document.querySelector('[data-follow="kite"]'), bar = document.querySelector(".follow");
   s.run(0.3); chip.focus(); chip.click(); s.run(2);
   assert.equal(bar.hidden, false); assert.match(document.querySelector(".follow-text").textContent, /^Kite line\. (At|Next stop,) (String Common|Tail End)\.$/); assert.ok(document.activeElement.hasAttribute("data-stop"));
-  assert.equal(document.querySelector(".hero-copy").inert, true);
-  document.querySelector("[data-next]").click(); assert.match(document.querySelector(".follow-text").textContent, /^Fen line/);
+  assert.equal(document.querySelector(".map-tools").hidden, true);
+  document.querySelector("[data-next]").click(); assert.match(document.querySelector(".follow-text").textContent, /^Fen line/); assert.equal(document.activeElement.hasAttribute("data-stop"), true);
   document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
-  assert.equal(bar.hidden, true); assert.equal(document.querySelector(".hero-copy").inert, false); assert.equal(document.activeElement, chip); assert.deepEqual(s.errors, []);
+  assert.equal(bar.hidden, true); assert.equal(document.querySelector(".map-tools").hidden, false); assert.equal(document.activeElement, chip); assert.deepEqual(s.errors, []);
 });
 test("less motion means still pictures, and the button brings movement back", async () => {
   const s = await begin({ reduced: true }), stage = s.document.querySelector(".ride-stage");
@@ -73,11 +102,16 @@ test("less motion means still pictures, and the button brings movement back", as
   s.window.setStill(false); assert.equal(s.moving(), true); assert.equal(s.window.localStorage.getItem("windowseat:drawings"), "moving");
   s.window.setStill(true); assert.equal(s.moving(), false);
 });
+test("every small scene draws on a phone and a desktop, and rests with a train in view", async () => {
+  for (const [file, width, height] of [["privacy", 200, 330], ["terms", 340, 240], ["security", 500, 360], ["accessibility", 500, 360], ["leave", 340, 240], ["404", 500, 360], ["joined", 700, 350], ["blog", 500, 340]]) {
+    const s = await open(`dist/${file}.html`, 'import { scene } from "./scene.mjs"; document.querySelectorAll("[data-scene]").forEach(scene);', { width, height }); await new Promise((r) => setTimeout(r, 5)); const host = s.document.querySelector("[data-scene]"), a = s.picture(host); s.run(3); assert.ok(different(a, s.picture(host)), file); assert.deepEqual(s.errors, [], file);
+  }
+});
 test("small drawings and the design tools start without errors", async () => {
   const note = await open("dist/blog/how-the-trains-are-drawn.html", 'import { scene } from "./scene.mjs"; import { rail } from "./journal.mjs"; document.querySelectorAll("[data-scene]").forEach(scene); rail(document.querySelector(".rail"));', { width: 1200, height: 480 });
   await new Promise((r) => setTimeout(r, 5)); note.run(1); assert.equal(note.document.querySelectorAll("canvas").length, 4); assert.ok(note.document.querySelector(".rail a[aria-current]")); assert.deepEqual(note.errors, []);
   const guide = await open("dist/design.html", 'import * as d from "./design.mjs"; const $ = (q) => document.querySelector(q); d.copies($(".guide")); d.bench($(".bench")); d.tempo($(".tempo")); d.boarding($(".boarding")); d.compare($(".compare"));', { width: 700, height: 300 });
-  await new Promise((r) => setTimeout(r, 5)); guide.run(1); assert.equal(guide.document.querySelector(".compare output").textContent, "12.82 to 1. Fine for any text."); assert.deepEqual(guide.errors, []);
+  await new Promise((r) => setTimeout(r, 5)); guide.run(1); assert.equal(guide.document.querySelector(".compare output").textContent, "17.04 to 1. Fine for any text."); assert.deepEqual(guide.errors, []);
 });
 
 const FORM = 'import { listForm } from "./form.mjs"; window.said = []; listForm(document.querySelector("form[data-list]"), { say: (s) => window.said.push(s) });';

@@ -11,8 +11,8 @@ export const LINES = [
     stops: [at("gull", "Gull Steps", 442, 172, 1), at("rope", "Rope Walk", 712, 670, 1), at("mast", "Mast End", 518, 1072, 1)] },
   { id: "long", name: "Long line", color: "red", points: [[930, 40], [926, 190], [850, 300], [842, 470], [806, 640], [792, 770], [852, 880], [846, 1010], [790, 1120], [800, 1290], [905, 1450], [905, 1640], [770, 1800], [745, 2010], [850, 2190], [990, 2350], [985, 2560], [860, 2720], [800, 2900], [880, 3100], [1010, 3240], [1010, 3400], [900, 3560], [890, 3760]],
     stops: [at("lantern", "Lantern Hill", 929, 150, 1), at("mill", "Mill Cross", 845, 390, 1), at("tern", "Tern Quay", 846, 960, 1), at("weir", "Weir Halt", 748, 2000, 1), at("far", "Far Shore", 893, 3650, 1)], runs: ["lantern", "mill"] },
-  { id: "orchard", name: "Orchard line", color: "green", points: [[1092, 60], [1088, 196], [968, 330], [952, 520], [905, 760], [770, 900], [610, 870], [430, 900], [300, 1010]],
-    stops: [at("bough", "Low Bough", 1090, 140, -1), at("cider", "Cider Row", 946, 560, -1), at("pip", "Pip Lane", 372, 948, 1)] },
+  { id: "orchard", name: "Orchard line", color: "green", top: 60, pull: 25, points: [[1092, 60], [1088, 196], [968, 330], [962, 500], [930, 640], [936, 744, 40], [838, 828, 56], [770, 912], [610, 870], [430, 900], [300, 1010]],
+    stops: [at("bough", "Low Bough", 1090, 140, -1), { ...at("cider", "Cider Row", 944, 580, 1), crowd: 13, wide: 130, deep: 62 }, at("pip", "Pip Lane", 372, 948, 1)] },
   { id: "kite", name: "Kite line", color: "plum", points: [[262, 372], [470, 342], [604, 372], [636, 470], [642, 580], [800, 640], [1010, 670], [1210, 690], [1440, 600]],
     stops: [at("string", "String Common", 340, 361, 1), at("tail", "Tail End", 1110, 680, 1)] },
   { id: "fen", name: "Fen line", color: "teal", points: [[196, 520], [330, 540], [446, 640], [520, 740], [690, 716], [900, 800], [1130, 850], [1420, 830]],
@@ -81,5 +81,10 @@ function soften(poly) {
   });
   return out;
 }
-// The box that holds the network. The still picture and the live camera both use it.
-export const NET = { x: 150, y: 0, w: 1340, h: 1176 };
+// How much of the country each first view shows, in world units. Phones get a narrower piece, so cars and people stay large.
+// near is the platform where the story opens. bend is where its last carriage has turned the corner.
+export const VIEWS = {
+  phone: { near: { w: 212, h: 250 }, far: { x: 860, y: 800, w: 530, h: 620 } },
+  broad: { near: { w: 400, h: 400 }, far: { x: 880, y: 620, w: 900, h: 900 } },
+};
+export const LEAD = { line: "orchard", stop: "cider", onward: 1, bend: [838, 828] };

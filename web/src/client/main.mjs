@@ -11,10 +11,10 @@ one(".still", (button) => {
 });
 const arts = new Map();
 const scenes = document.querySelectorAll("[data-scene]");
-const drawn = scenes.length ? import("./scene.mjs").then(({ scene }) => scenes.forEach((el) => arts.set(el.dataset.scene, scene(el)))) : Promise.resolve();
+const drawn = scenes.length ? import("./scene.mjs").then(({ scene }) => scenes.forEach((el) => { const drawing = scene(el); arts.set(el.dataset.scene, drawing); if (el.dataset.state) drawing.say(el.dataset.state); })) : Promise.resolve();
 one(".ride", (el) => import("./ride.mjs").then((m) => m.ride(el)));
 // The form must not wait for a drawing, and must work if the drawing fails.
-all("form[data-list]", (el) => import("./form.mjs").then((m) => m.listForm(el, { say: (state) => { drawn.then(() => arts.get("platform")?.say(state)).catch(() => {}); } })));
+all("form[data-list]", (el) => import("./form.mjs").then((m) => m.listForm(el, { say: (state) => { drawn.then(() => arts.get("kept")?.say(state)).catch(() => {}); } })));
 one(".journal", (el) => import("./journal.mjs").then((m) => m.list(el)));
 one(".rail", (el) => import("./journal.mjs").then((m) => m.rail(el)));
 one("[data-seat-side]", (el) => import("./tools.mjs").then((m) => m.seatSide(el)));

@@ -36,14 +36,14 @@ const tokens = Object.entries(json("src/tokens.json")).flatMap(([group, list]) =
   group, name, type: t.$type, use: t.$description, value: Array.isArray(t.$value) ? `cubic-bezier(${t.$value.join(", ")})` : t.$value.replace(/^\{\w+\.(.+)\}$/, "var(--$1)") })));
 const tokenCss = ":root {\n" + tokens.map((t) => `  --${t.name}: ${t.value};`).join("\n") + "\n}\n";
 const picture = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/%20/g, " ").replace(/%3D/g, "=").replace(/%3A/g, ":").replace(/%2F/g, "/")}")`;
-const madeCss = `:root { --cut-button: ${shape.cut(3, 14, 4, 0.9, 5)}; --cut-slip: ${shape.cut(8, 26, 20, 1.1, 2)}; --rule: ${picture(shape.rule())}; }\n`;
+const madeCss = `:root { --cut-button: ${shape.cut(3, 14, 4, 0.9, 5)}; --rule: ${picture(shape.rule())}; --frame: ${picture(shape.frame())}; --track: ${picture(shape.track())}; --siding: ${picture(shape.siding())}; --stop-ring: ${picture(shape.stopRing())}; --stop-shut: ${picture(shape.stopShut())}; --dash: ${picture(shape.dash())}; }\n`;
 async function css(name, before = "") {
   const { code } = await esbuild.transform(before + read(`src/styles/${name}.css`), { loader: "css", minify: true, target: ["chrome111", "safari16.4", "firefox115"] });
   return asset(`${name}.css`, named(code));
 }
 const posts = readdirSync("src/posts").map((file) => ({ slug: file.slice(0, -5), ...load("src/posts/" + file) })).sort((a, b) => b.date.localeCompare(a.date) || order(a) - order(b));
 function order(post) { return ["seat", "count", "signal", "pens"].indexOf(post.art); }
-const glide = posts.map((p) => `.art-${p.art}{view-transition-name:art-${p.art}}`).join("") + `.rail{--track:${picture(shape.track())}}`;
+const glide = posts.map((p) => `.art-${p.art}{view-transition-name:art-${p.art}}`).join("");
 const sheets = { base: await css("base", tokenCss + madeCss), home: await css("home"), blog: await css("blog", glide), design: await css("design") };
 
 // Scripts. Each page loads the small main file, which brings in only what that page has.
@@ -58,21 +58,23 @@ function load(path) {
 const fillIn = (html, data) => html.replace(/{{(\w+)}}/g, (_, key) => data[key] ?? fail(`Nothing to put in {{${key}}}`));
 const day = (iso) => `<time datetime="${iso}">${new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso))}</time>`;
 const links = (list, here = "") => list.map(([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
-const art = (post, more = "") => `<img src="/assets/${post.art}.webp" width="1200" height="480" alt="${more ? "" : esc(SCENES[post.art].alt)}"${more} />`;
+const ACCENT = { seat: "red", count: "blue", signal: "green", pens: "plum" };
+const art = (post, more = "") => `<img src="/assets/${post.art}.webp" width="1200" height="800" alt="${more ? "" : esc(SCENES[post.art].alt)}"${more} />`;
 const checks = json("src/checks.json"), result = score(checks), signs = { pass: "Passed", fail: "To fix", untested: "Not tested", "n/a": "Does not apply" };
 const colors = tokens.filter((t) => t.type === "color" && t.value.startsWith("#"));
 const options = (first) => [...colors].sort((a, b) => (b.name === first) - (a.name === first)).map((c) => `<option value="${c.value}">${c.name}</option>`).join("");
 const shared = {
   email: site.email, source: site.source, owner: site.owner, ownerUrl: site.ownerUrl, consent: esc(agreed), updated: `Updated ${day(site.updated)}`,
   wordmark: '<img src="/assets/wordmark.svg" width="1026" height="194" alt="Windowseat" />', mark: '<img src="/assets/mark.svg" width="64" height="64" alt="The Windowseat mark" />',
+  ...Object.fromEntries(Object.values(SCENES).map((s) => [s.name + "Alt", esc(s.alt)])), plusIcon: shape.plus, minusIcon: shape.minus, againIcon: shape.again, bufferIcon: shape.buffer(), askIcon: shape.ask(),
   tick: shape.tick, cross: shape.cross, pauseIcon: shape.pause, playIcon: shape.play,
   picker: LINES.filter((l) => !l.far && !l.twin && l.id !== "long").map((l) => `<li><button type="button" data-follow="${l.id}">${shape.carriage(l.color)}${l.name}</button></li>`).join(""),
   latest: posts.slice(0, 3).map((p) => `<a href="/blog/${p.slug}">${art(p, ' loading="lazy"')}<h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></a>`).join(""),
   stories: posts.map((p, i) => `<article class="story"><a href="/blog/${p.slug}"><div class="story-art art-${p.art}">${art(p, i > 1 ? ' loading="lazy"' : ' fetchpriority="auto"')}</div><div class="story-words"><p class="note">${esc(p.topic)} · ${day(p.date)}</p><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p><span class="story-read">Read the note</span></div></a></article>`).join(""),
   questions: json("src/questions.json").map(([q, a]) => `<details><summary>${esc(q)}<i aria-hidden="true"></i></summary><p>${esc(a)}</p></details>`).join(""),
-  swatches: colors.map((c, i) => `<button class="swatch" type="button" data-copy="${c.value}">${shape.dab(c.value, i + 3)}<b>${c.name}<span>${c.value}</span></b><small>${esc(c.use)}</small><span class="copy-word">Copy</span></button>`).join(""),
+  swatches: colors.map((c, i) => `<li class="swatch">${shape.dab(c.value, i + 3)}<b>${c.name}<span>${c.value}</span></b><p class="note">${esc(c.use)}</p><button class="copy" type="button" data-copy="${c.value}"><span class="copy-word">Copy</span><span class="hidden-words"> ${c.name}</span></button></li>`).join(""),
   frontColors: options("ink"), backColors: options("paper"),
-  parts: shape.parts().map(([name, svg]) => `<button class="part" type="button" data-copy="${esc(svg)}" data-name="${name}">${svg.replace("<svg ", '<svg aria-hidden="true" ')}<b>${name}</b><span class="copy-word">Copy</span></button>`).join(""),
+  parts: shape.parts().map(([name, svg]) => `<li class="part">${svg.replace("<svg ", '<svg aria-hidden="true" ')}<b>${name}</b><button class="copy" type="button" data-copy="${esc(svg)}" data-name="${name}"><span class="copy-word">Copy</span><span class="hidden-words"> ${name}</span></button></li>`).join(""),
   spaces: tokens.filter((t) => t.group === "space").map((t, i) => `<div><b>${t.name}</b><div>${shape.bar([8, 16, 24, 40, 64, 144][i])}<small>${esc(t.value)}. ${esc(t.use)}</small></div></div>`).join(""),
   tokens: tokens.map((t) => `<button type="button" data-copy="var(--${t.name})"><b>${t.name}</b><span>${esc(t.value)}</span></button>`).join(""), tokenCount: tokens.length,
   score: `<p class="score">${result.total}<small> out of 100</small></p><p><b>${result.band}.</b> ${result.pass} passed, ${result.fail} to fix, ${result.untested} not tested. Checked ${day(checks.reviewed)}.</p><div class="checks">${result.rows.map((g) => `<details><summary>${esc(g.name)}<span>${g.points} of ${g.weight}</span></summary><ul>${g.checks.map((c) => `<li><b>${esc(c.what)}</b><small>${signs[c.status]}.${c.evidence ? ` ${esc(c.evidence)}` : ""}</small></li>`).join("")}</ul></details>`).join("")}</div>`,
@@ -91,16 +93,23 @@ function page(path, meta, body) {
   put(`dist/${path}.html`, named(outward(html)).replace(/\n\s*\n/g, "\n"));
   if (!meta.hidden) pages.push({ path, url, ...meta });
 }
+// Every policy page opens with a drawing of its subject, and lists its neighbors as stops on one line.
+function policy(path, { policy: name, accent }, body) {
+  const [, head, rest] = body.match(/^([\s\S]*?<p class="lead">[\s\S]*?<\/p>)([\s\S]*)$/) ?? fail(path + " needs a lead");
+  const [w, h] = SCENES[name].size;
+  return `<main id="content" class="page wrap in-${accent}"><div class="policy-head"><div>${head}</div><div class="scene policy-art" data-scene="${name}"><img src="/assets/${name}.webp" width="${w * 2}" height="${h * 2}" alt="${esc(SCENES[name].alt)}" /></div></div>
+    <div class="policy"><nav class="policy-list" aria-label="Policies"><ul class="stops">${links(site.policies, "/" + path).replace(/<a /g, "<li><a ").replace(/<\/a>/g, "</a></li>")}</ul></nav><article class="prose">${rest}</article></div></main>`;
+}
 for (const file of readdirSync("src/pages").sort((a, b) => (b === "index.html") - (a === "index.html") || a.localeCompare(b))) {
   const path = file.slice(0, -5), { body, ...meta } = load("src/pages/" + file);
-  page(path, meta, meta.policy ? `<main id="content" class="page wrap policy"><nav class="policy-list" aria-label="Policies">${links(site.policies, "/" + path)}</nav><article class="prose">${body}</article></main>` : body);
+  page(path, meta, meta.policy ? policy(path, meta, body) : body);
 }
 for (const post of posts) {
   const index = [], body = post.body.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, text) => { const id = text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); index.push([`#${id}`, text]); return `<h2 id="${id}">${text}</h2>`; });
   page("blog/" + post.slug, { title: `${post.title} · Windowseat`, description: post.summary, kind: "article", og: post.art, styles: ["blog"], schema: { "@type": "BlogPosting", headline: post.title, datePublished: post.date, author: { "@type": "Organization", name: site.owner, url: site.ownerUrl }, image: `${site.origin}/og/${post.art}.jpg` } },
-    `<main id="content" class="page wrap article"><a class="back" href="/blog">All notes</a><div class="article-head"><h1>${esc(post.title)}</h1><p class="note">${esc(post.topic)} · ${day(post.date)}</p></div>
+    `<main id="content" class="page wrap article in-${ACCENT[post.art]}"><a class="back" href="/blog">All notes</a><div class="article-head"><h1>${esc(post.title)}</h1><p class="note">${esc(post.topic)} · ${day(post.date)}</p></div>
     <div class="scene article-art art-${post.art}" data-scene="${post.art}">${art(post)}</div>
-    <div class="article-body"><details class="rail" open><summary>On this page</summary><nav aria-label="On this page"><ol>${links(index).replace(/<a /g, "<li><a ").replace(/<\/a>/g, "</a></li>")}<li class="rail-train" aria-hidden="true">${shape.railTrain()}</li></ol></nav></details>
+    <div class="article-body"><details class="rail" open><summary>On this page</summary><nav aria-label="On this page"><ol>${links(index).replace(/<a /g, "<li><a ").replace(/<\/a>/g, "</a></li>")}<li class="rail-train" aria-hidden="true">${shape.railTrain(ACCENT[post.art])}</li></ol></nav></details>
     <article class="prose">${body}<div class="article-end"><a class="button" href="/#wishlist">Join the wishlist</a><a class="button quiet" href="/blog">All notes</a></div></article></div></main>`);
 }
 
@@ -119,9 +128,9 @@ if (!/^[0-9a-f]{40}$/.test(commit)) fail("version.json needs the full commit. Bu
 put("dist/version.json", JSON.stringify({ commit, builtAt: new Date().toISOString() }) + "\n");
 put("dist/design-score.json", JSON.stringify({ site: site.origin, score: result.total, band: result.band, ...checks }, null, 2) + "\n");
 
-const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const rules = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 put("dist/_headers", `/*
-  Content-Security-Policy: ${policy}
+  Content-Security-Policy: ${rules}
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

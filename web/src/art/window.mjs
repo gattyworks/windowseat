@@ -19,9 +19,11 @@ export function drawWindow(ctx, box, gone, frame, color = "red", open = 1) {
   country(ctx, iw, ih, u, gone, frame);
   ctx.restore();
   // Two heads against the light: people who found a seat on the right side.
+  // They sway with the carriage, and now and then one leans over to point something out.
   if (open > 0.6) {
     ctx.globalAlpha = (open - 0.6) / 0.4; ctx.fillStyle = INK.ink;
-    for (const [hx, hy, r, s] of [[-iw * 0.33, ih / 2 - 11 * u, 25 * u, 5], [-iw * 0.33 + 76 * u, ih / 2 + 1 * u, 21 * u, 9]]) { trace(ctx, block(r * 2, r * 2, r * 0.96, s + boil, 0.8, 4).map(([a, b]) => [a + hx, b + hy])); ctx.fill(); }
+    const sway = noise(71), lean = Math.max(0, Math.sin(frame / 46)) ** 6, bump = sway(frame / 5) * 0.9 * u;
+    for (const [hx, hy, r, s] of [[-iw * 0.3 + (lean * 13 + sway(frame / 17) * 2) * u, ih / 2 - (14 - lean * 3) * u + bump, 27 * u, 5], [-iw * 0.3 + (84 + sway(frame / 21 + 9) * 2) * u, ih / 2 - 2 * u - bump, 23 * u, 9]]) { trace(ctx, block(r * 2, r * 2, r * 0.96, s + boil, 0.8, 4).map(([a, b]) => [a + hx, b + hy])); ctx.fill(); }
   }
   ctx.restore();
 }

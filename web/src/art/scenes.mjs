@@ -1,5 +1,5 @@
 // Small worlds for the other pages, built from the same parts as the big one.
-import { INK, route, stroke, strokes, trace, dot } from "./ink.mjs";
+import { INK, block, route, stroke, strokes, trace, dot } from "./ink.mjs";
 import { build, at, shore, field } from "./world.mjs";
 
 const line = (id, color, points, stops, more = {}) => ({ id, name: id, color, points, stops, ...more });
@@ -37,54 +37,131 @@ export function drawWordmark(ctx, color = "ink") {
   ctx.globalAlpha = 1; ctx.fillStyle = INK.ink; ctx.beginPath(); dot(ctx, head[0], head[1], 11, 4); ctx.fill();
 }
 
-// size is the drawing's own size. before draws under the lines, after draws over everything.
+// Each scene explains the page it is on. size is the part that must stay in view. The drawing
+// covers its box, so a narrow screen sees less of the line and the same large cars.
+// under goes below the lines, after goes over everything. first is how many ticks have already passed.
+const slab = (x, y, w, h, seed, color = "slate", alpha = 0.13) => ({ poly: block(w, h, 5, seed, 1.1, 7).map(([a, b]) => [a + x, b + y]), color, look: { alpha, rim: 0.3, width: 1.6, pools: 0 } });
+const print = (ctx, poly, color, alpha = 1) => { ctx.globalAlpha = alpha; ctx.fillStyle = INK[color]; trace(ctx, poly); ctx.fill(); ctx.globalAlpha = 1; };
+const brick = (ctx, x, y, w, h, color, seed, alpha = 0.92, turn = 0) => print(ctx, block(w, h, Math.min(w, h) * 0.22, seed, 0.5, 2.4).map(([a, b]) => [x + a * Math.cos(turn) - b * Math.sin(turn), y + a * Math.sin(turn) + b * Math.cos(turn)]), color, alpha);
+const outline = (ctx, x, y, w, h, corner, width, color, seed) => { // a box drawn with one pen line
+  const c = corner, p = [[x - w / 2 + c, y - h / 2], [x + w / 2, y - h / 2, c], [x + w / 2, y + h / 2, c], [x - w / 2, y + h / 2, c], [x - w / 2, y - h / 2, c], [x - w / 2 + c * 1.5, y - h / 2 + 1]];
+  pen(ctx, p, width, color, 0.93, seed, c);
+};
+const spots = (ctx, list, r, color = "ink") => { ctx.fillStyle = INK[color]; ctx.beginPath(); list.forEach(([x, y], i) => dot(ctx, x, y, r, i * 7 + 3)); ctx.fill(); };
+const far = (id, x, y, side = 1) => ({ ...at(id, "", x, y, side), crowd: 8, dwell: 10 });
+
 export const SCENES = {
   seat: {
-    size: [1200, 480], alt: "A red train runs under a large orange sun. One side of the line is in light and the other in shade.",
-    lines: [line("s1", "red", [[-60, 350], [240, 330], [470, 230], [760, 250], [960, 330], [1260, 300]], [at("a", "", 330, 300, -1), at("b", "", 850, 290, 1)], { off: true })],
-    water: [{ poly: shore(900, 118, 86, 82, 5), color: "orange", look: { alpha: 0.62, rim: 0.3 } }, field([[-20, 392], [250, 372], [482, 272], [752, 292], [950, 372], [1230, 342], [1230, 500], [-20, 500]], "blue", 4)],
-    after: (ctx) => { for (let i = 0; i < 9; i++) { const a = 1.0 + i * 0.27; dashes(ctx, [[900 + Math.cos(a) * 112, 118 + Math.sin(a) * 108], [900 + Math.cos(a) * (158 + (i % 2) * 24), 118 + Math.sin(a) * (150 + (i % 2) * 24)]], 4, "orange", 0.8, i + 2, 60); } },
+    size: [620, 420], alt: "A red train curves under a large orange sun. The land on one side of the line is in shade.",
+    lines: [line("s1", "red", [[-560, 320], [40, 284], [220, 206], [420, 226], [560, 290], [1300, 280]], [{ ...at("a", "", 290, 210, 1), crowd: 9 }, far("b", 1080, 285)], { off: true })],
+    water: [{ poly: shore(470, 116, 56, 52, 5), color: "orange", look: { alpha: 0.72, rim: 0.4 } }, field([[-700, 352], [30, 322], [226, 248], [414, 268], [548, 332], [1400, 318], [1400, 640], [-700, 640]], "blue", 4)],
+    after: (ctx) => { for (let i = 0; i < 9; i++) { const a = 1.0 + i * 0.27; pen(ctx, [[470 + Math.cos(a) * 73, 116 + Math.sin(a) * 69], [470 + Math.cos(a) * (91 + (i % 2) * 14), 116 + Math.sin(a) * (87 + (i % 2) * 14)]], 4, "orange", 0.9, i + 2); } },
   },
   count: {
-    size: [1200, 480], alt: "A blue train passes a row of evenly spaced black posts.",
-    lines: [line("c1", "blue", [[-60, 262], [330, 250], [800, 270], [1260, 252]], [at("a", "", 210, 254, 1), at("b", "", 960, 264, 1)], { off: true })],
-    water: [field([[-20, 330], [420, 318], [820, 336], [1230, 320], [1230, 500], [-20, 500]], "leaf", 3)],
+    size: [620, 420], alt: "A blue train passes a row of evenly spaced black posts joined by wire.",
+    lines: [line("c1", "blue", [[-700, 292], [60, 284], [420, 296], [1400, 280]], [far("a", -520, 290), far("b", 1180, 284)], { off: true, start: 0.42, top: 60 })],
+    water: [field([[-700, 340], [120, 328], [420, 344], [1400, 330], [1400, 640], [-700, 640]], "leaf", 3)],
     after: (ctx) => {
-      for (let i = -1; i < 7; i++) {
-        const x = 110 + i * 170;
-        for (const d of [0, 22]) pen(ctx, [[x, 74 + d], [x + 42, 90 + d], [x + 85, 96 + d], [x + 128, 90 + d], [x + 170, 74 + d]], 2.2, "ink", 0.8, i + d + 9, 60);
-        pen(ctx, [[x, 60], [x + 2, 222]], 9, "ink", 0.95, i + 5);
+      for (let i = -3; i < 7; i++) {
+        const x = 34 + i * 138;
+        for (const d of [0, 24]) pen(ctx, [[x, 66 + d], [x + 34, 82 + d], [x + 69, 88 + d], [x + 104, 82 + d], [x + 138, 66 + d]], 2, "ink", 0.85, i + d + 9, 60);
+        pen(ctx, [[x, 50], [x + 2, 246]], 9, "ink", 0.95, i + 15);
       }
     },
   },
   signal: {
-    size: [1200, 480], alt: "Three black dots high above a green train send dashed arcs down to it. Part of the line runs under a hill.",
-    lines: [line("g1", "green", [[-60, 360], [320, 350], [620, 300], [900, 330], [1260, 350]], [at("a", "", 470, 325, 1), at("b", "", 760, 314, 1)], { off: true })],
-    water: [{ poly: shore(1046, 330, 120, 84, 8), color: "slate", look: { alpha: 0.42, rim: 0.4 } }],
+    size: [620, 420], alt: "Three black dots high above a green train send dashed arcs down to it. Part of the line runs under a hill.",
+    lines: [line("g1", "green", [[-640, 330], [60, 318], [300, 276], [480, 296], [1300, 310]], [{ ...at("a", "", 270, 280, 1), crowd: 8 }, far("b", 1080, 306)], { off: true })],
+    water: [{ poly: shore(560, 296, 96, 78, 8), color: "slate", look: { alpha: 0.4, rim: 0.5 } }],
     after: (ctx, frame) => {
-      [[240, 80, "blue"], [610, 50, "plum"], [930, 96, "berry"]].forEach(([x, y, c], i) => {
-        for (let k = 0; k < 3; k++) { const mid = Math.atan2(310 - y, 600 - x), r = 44 + ((k * 46 + frame * 0.9 + i * 13) % 138); dashes(ctx, ring(x, y, r, mid - 0.55, mid + 0.55), 4.4, c, 0.75 * (1 - Math.abs(r - 110) / 110), k + 3, 17); }
-        ctx.fillStyle = INK.ink; ctx.beginPath(); dot(ctx, x, y, 9, i + 2); ctx.fill();
+      [[70, 92, "blue"], [310, 72, "plum"], [520, 100, "berry"]].forEach(([x, y, c], i) => {
+        for (let k = 0; k < 3; k++) { const mid = Math.atan2(270 - y, 280 - x), r = 34 + ((k * 42 + frame * 0.9 + i * 13) % 126); dashes(ctx, ring(x, y, r, mid - 0.55, mid + 0.55), 4, c, 0.85 * (1 - Math.abs(r - 96) / 98), k + 3, 15); }
+        spots(ctx, [[x, y]], 8);
       });
     },
   },
   pens: {
-    size: [1200, 480], alt: "Eight marker lines in different colors cross two upright lines. A plum train runs along one of them.",
-    lines: [...["red", "orange", "ochre", "leaf", "green", "teal", "blue"].map((c, i) => line("p" + i, c, [[90 + (i % 3) * 26, 52 + i * 54], [420, 46 + i * 54], [800, 58 + i * 54], [1110 - (i % 2) * 40, 50 + i * 54]], [], { wide: 7 + (i % 4) * 2.4 })), line("p8", "plum", [[560, 20], [548, 200], [690, 330], [680, 470]], [at("a", "", 560, 90, 1), at("b", "", 684, 400, 1)])],
+    size: [620, 420], alt: "Marker lines in different colors cross one upright plum line. A plum train runs down it.",
+    lines: [...["red", "orange", "ochre", "leaf", "green", "teal", "blue"].map((c, i) => line("p" + i, c, [[-300 + (i % 3) * 26, 42 + i * 56], [180, 36 + i * 56], [420, 48 + i * 56], [900 - (i % 2) * 40, 40 + i * 56]], [], { wide: 6 + (i % 4) * 2.6 })), line("p8", "plum", [[250, -420], [262, 60], [300, 170], [380, 290], [372, 420], [380, 900]], [{ ...at("a", "", 266, 90, 1), crowd: 8 }, far("b", 380, 700)], { off: true })],
     water: [],
   },
-  // The strip that runs across the top of the quieter pages.
-  strip: {
-    size: [1400, 150], cover: true, alt: "",
-    lines: [line("t1", "blue", [[-900, 70], [-300, 84], [120, 66], [520, 92], [900, 62], [1300, 84], [2300, 70]], [at("a", "", 90, 70, 1), at("b", "", 1120, 74, 1)], { off: true })], water: [],
+
+  // Home, privacy: the train goes around and never leaves the phone.
+  phone: {
+    size: [300, 500], alt: "A hand drawn phone. A small plum train runs around a loop inside its screen.",
+    lines: [line("ph", "plum", [[146, 420], [84, 414], [70, 340], [88, 250], [66, 160], [96, 96], [160, 90], [226, 104], [228, 190], [208, 270], [232, 350], [214, 416], [154, 422]], [{ ...at("in", "", 82, 262, -1), crowd: 6, wide: 60, deep: 30 }, { ...at("out", "", 214, 262, 1), crowd: 6, wide: 60, deep: 30 }], { k: 0.86, cars: 3, top: 62, radius: 52, wide: 7.6 })],
+    water: [{ poly: shore(147, 256, 32, 74, 9) }],
+    after: (ctx) => { outline(ctx, 150, 250, 256, 484, 46, 10, "ink", 5); pen(ctx, [[124, 34], [176, 34]], 5, "ink", 0.9, 9); },
   },
-  // The wishlist platform. It has its own train, moved by the form.
-  platform: {
-    size: [1400, 230], cover: true, alt: "",
-    lines: [line("w1", "blue", [[-1200, 90], [-300, 104], [200, 86], [700, 100], [1200, 84], [2700, 96]], [at("stand", "", 760, 98, 1), at("gone", "", 2600, 96, 1)], { off: true, quiet: true })],
-    water: [field([[-1200, 150], [300, 138], [900, 152], [2700, 140], [2700, 300], [-1200, 300]], "ochre", 6)],
+  // Terms: a paper ticket with one hole punched.
+  ticket: {
+    size: [420, 300], alt: "An orange train passes behind a drawn paper ticket with a hole punched in it.",
+    lines: [line("t", "orange", [[-700, 214], [90, 206], [300, 226], [1100, 210]], [far("a", -500, 212), far("b", 900, 214)], { off: true, start: 0.44 })], water: [],
+    after: (ctx) => { outline(ctx, 210, 92, 236, 112, 12, 6, "ink", 6); dashes(ctx, [[262, 42], [264, 142]], 4, "ink", 0.8, 4, 13); pen(ctx, [[118, 74], [226, 72]], 8, "orange", 0.9, 3); pen(ctx, [[118, 100], [196, 102]], 4, "ink", 0.6, 4); pen(ctx, [[118, 118], [176, 117]], 4, "ink", 0.6, 7); spots(ctx, [[296, 92]], 9); },
+  },
+  // Security: a gate across the line, and a train that waits for it.
+  gate: {
+    size: [420, 300], alt: "A red train waits at a stop. A striped gate is closed across the line in front of it.",
+    lines: [line("gt", "red", [[-600, 176], [80, 168], [210, 172], [1000, 164]], [{ ...at("a", "", 116, 170, 1), crowd: 9 }, far("b", -420, 172)], { off: true })], water: [],
+    after: (ctx) => { ctx.globalCompositeOperation = "source-over"; brick(ctx, 301, 168, 24, 206, "paper", 2, 1); for (let i = 0; i < 6; i++) brick(ctx, 301, 82 + i * 35, 15, 21, i % 2 ? "ink" : "red", i + 3, 1); for (const y of [58, 278]) brick(ctx, 301, y, 38, 13, "ink", y, 1); },
+  },
+  // Accessibility: the raised dots that mark a platform edge underfoot.
+  paving: {
+    size: [420, 300], alt: "A green train beside a platform. Rows of raised dots mark the platform edge.",
+    lines: [line("pv", "green", [[-700, 86], [100, 80], [320, 88], [1100, 80]], [{ ...at("a", "", 200, 84, 1), crowd: 0 }, { ...far("b", -500, 86), crowd: 12 }], { off: true })],
+    water: [{ ...slab(210, 206, 700, 178, 6, "ochre", 0.3) }],
+    after: (ctx) => { const list = []; for (let y = 0; y < 3; y++) for (let x = 0; x < 34; x++) list.push([-160 + x * 21, 138 + y * 19]); spots(ctx, list, 4.6, "ochre"); spots(ctx, [[120, 232], [148, 240], [132, 258], [286, 226], [300, 250]], 5); },
+  },
+  // Leaving the list: one person gets off and walks away along a dashed path.
+  off: {
+    size: [420, 300], alt: "One passenger walks away from a blue train along a dashed path.",
+    lines: [line("of", "blue", [[-700, 92], [90, 86], [300, 98], [1100, 88]], [{ ...at("a", "", 200, 92, 1), crowd: 0 }, { ...far("b", -500, 90), crowd: 9 }], { off: true, quiet: true })], water: [], stands: ["a", "a", "b"],
+    after: (ctx, frame) => { const p = route([[212, 112], [214, 158], [268, 206], [256, 262], [330, 282]], { radius: 40, step: 3, seed: 4 }), s = (frame * 0.9) % (p.length + 60); for (let q = 10; q < p.length - 8; q += 16) { ctx.fillStyle = INK.blue; ctx.globalAlpha = q < s ? 0.85 : 0.3; trace(ctx, stroke(p, q, q + 7, 3, q)); ctx.fill(); } ctx.globalAlpha = 1; spots(ctx, [p.at(Math.min(s, p.length - 2))], 5.4); },
+  },
+  // A page that isn't there: the line stops at the buffers.
+  buffer: {
+    size: [420, 300], alt: "A plum line ends at a pair of buffers. Its train has stopped just before them.",
+    lines: [line("bf", "plum", [[-700, 120], [60, 128], [170, 168], [300, 172]], [{ ...at("a", "", 214, 170, 1), crowd: 7 }, far("b", -480, 122)])], water: [],
+    after: (ctx) => { pen(ctx, [[318, 128], [320, 216]], 13, "ink", 0.95, 3); brick(ctx, 334, 148, 24, 11, "ink", 4); brick(ctx, 335, 196, 24, 11, "ink", 5); dashes(ctx, [[356, 172], [520, 168]], 4, "plum", 0.4, 6, 18); },
+  },
+
+  // The wishlist: one large carriage with a seat kept free. The form moves it.
+  kept: {
+    size: [250, 128], alt: "Part of a large blue train at a platform. A ring marks one empty seat.",
+    lines: [line("w1", "blue", [[-1200, 50], [-200, 56], [120, 48], [300, 54], [1500, 48]], [at("stand", "", 125, 50, 1), at("gone", "", 1300, 50, 1)], { off: true, quiet: true })], stands: ["stand", "stand", "gone"], seat: 13,
+    water: [slab(125, 104, 1400, 52, 6, "blue", 0.1)],
+  },
+  // The foot of every page: two tracks, one platform between them.
+  station: {
+    size: [430, 236], wide: true, alt: "",
+    lines: [
+      line("up", "teal", [[-1100, 52], [-200, 46], [220, 54], [640, 46], [1540, 54]], [far("uw", -760, 48), { ...at("u", "", 215, 53, 1), crowd: 9, wide: 190, deep: 54 }, far("ue", 1190, 50)], { off: true, top: 150, pull: 34, start: 0.35 }),
+      line("down", "red", [[-1100, 188], [-200, 194], [240, 184], [640, 194], [1540, 186]], [far("dw", -760, 192), { ...at("d", "", 215, 185, -1), crowd: 9, wide: 190, deep: 54 }, far("de", 1190, 188)], { off: true, top: 150, pull: 34, start: 0.02 }),
+    ],
+    water: [slab(215, 119, 640, 74, 4)],
+    under: (ctx) => {
+      // The platform: two edge lines, a roof seen from above, benches, planters and steps down.
+      for (const y of [85, 154]) pen(ctx, [[-96, y], [215, y + 1], [526, y - 1]], 2.6, "ink", 0.8, y);
+      brick(ctx, 215, 120, 92, 26, "ochre", 3, 0.42); for (let i = -1; i < 2; i++) pen(ctx, [[215 + i * 26, 109], [215 + i * 26, 131]], 2, "ochre", 0.9, i + 7);
+      for (const x of [88, 342]) { brick(ctx, x, 120, 30, 6, "plum", x); brick(ctx, x + (x < 200 ? -34 : 34), 120, 11, 11, "leaf", x + 3, 0.8); }
+      for (const [x, d] of [[-58, 1], [488, -1]]) for (let i = 0; i < 5; i++) pen(ctx, [[x + i * 7 * d, 108], [x + i * 7 * d, 132]], 2.8, "slate", 0.85, i + 4);
+    },
   },
 };
 for (const name in SCENES) SCENES[name].name = name;
 const made = {};
 export const worldOf = (scene) => (made[scene.name] ??= build(scene.lines, scene.water));
+// Moves a small world on to a moment worth looking at: a train at the stop, people on their way.
+export function settle(scene, sim) {
+  const [w, h] = scene.size, wide = scene.wide ? 1.2 : 0.5;
+  for (let i = 0; i < 160; i++) sim.step();
+  if (!sim.trains.length) return;
+  for (let i = 0; i < 900; i++) {
+    const t = sim.trains[0], [x, y] = t.line.path.at(t.s);
+    if (Math.abs(x - w / 2) < w * wide * 0.5 && Math.abs(y - h / 2) < h / 2 && (t.stops[t.next].dwell || (t.dwell > 30 && t.dwell < 46))) return;
+    if (scene.name === "count" && Math.abs(x - w * 0.5) < 6) return;
+    sim.step();
+  }
+}
+// Where the camera stands so that the scene covers a box of w by h.
+export const lens = (scene, w, h) => ({ x: scene.size[0] / 2, y: scene.size[1] / 2, z: scene.wide ? h / scene.size[1] : Math.max(w / scene.size[0], h / scene.size[1]), r: 0, fx: 0.5, fy: 0.5 });
