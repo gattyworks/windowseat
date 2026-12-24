@@ -1,0 +1,33 @@
+name: Website checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/website.yml'
+permissions:
+  contents: read
+concurrency:
+  group: website-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the website when present
+        run: |
+          if [ ! -d web ]; then
+            echo "No website directory on this branch yet."
+            exit 0
+          fi
+          cd web
+          npm ci
+          npm test
+          npm run build
