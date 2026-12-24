@@ -168,8 +168,8 @@ export function block(w, h, corner, seed, shake = 0.42, gap = 1.5) {
 
 export const CAR = { long: 35, wide: 18.5, gap: 5.5, cars: 4, seats: 8 };
 export const TRAIN = CAR.cars * CAR.long + (CAR.cars - 1) * CAR.gap;
-// Two rows of four, as seen from above.
-export const seat = (i, k = 1) => [((i % 4) - 1.5) * 7 * k, (i < 4 ? -1 : 1) * 4 * k];
+// Every seat is a window seat: pairs that face each other, close to the glass, with an aisle between.
+export const seat = (i, k = 1) => [[-12, -6.4, 3, 8.6][i % 4] * k, (i < 4 ? -1 : 1) * 5.3 * k];
 // Where each carriage sits. Both ends rest on the line, so a train bends around a curve one carriage at a time.
 export function cars(path, s, k = 1, count = CAR.cars) {
   const pitch = (CAR.long + CAR.gap) * k, half = CAR.long * k * 0.42;
@@ -178,11 +178,14 @@ export function cars(path, s, k = 1, count = CAR.cars) {
     return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   });
 }
+// The leading carriage has a rounded nose with a curved windscreen, so you can see which way a train is going.
+export const nose = (seed, way = 1) => block(CAR.long, CAR.wide, 3.6, seed).map(([x, y]) => { const f = clamp((x * way - 6) / (CAR.long / 2 - 6)); return [x + way * 2.6 * f * (1 - (2 * y / CAR.wide) ** 2), y * (1 - 0.34 * f * f)]; });
+export const screen = (seed, way = 1) => { const j = random(seed + 9), at = (t, w) => [way * (13.6 + w - 3.4 * t * t) + (j() - 0.5) * 0.4, t * 5.2 + (j() - 0.5) * 0.4], t = [-1, -0.6, -0.2, 0.2, 0.6, 1]; return [...t.map((v) => at(v, 1.1)), ...t.reverse().map((v) => at(v, -1.1))]; };
 export function carriage(ctx, { x, y, a }, color, seed, { k = 1, cab = 0, full = null, fine = false } = {}) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
   ctx.fillStyle = PRESSED[color] ?? color;
-  trace(ctx, block(CAR.long, CAR.wide, 3.6, seed)); ctx.fill();
+  trace(ctx, cab ? nose(seed, cab) : block(CAR.long, CAR.wide, 3.6, seed)); ctx.fill();
   if (fine) {
     // Up close a marker leaves streaks along the car, and now and then a slit where the paper was missed.
     const next = random(seed * 31 + 5);
@@ -193,14 +196,23 @@ export function carriage(ctx, { x, y, a }, color, seed, { k = 1, cab = 0, full =
   }
   if (cab) { // The driver's window is bare paper.
     ctx.fillStyle = "#fff";
-    trace(ctx, block(2.1, 10.5, 0.6, seed + 9, 0.3).map(([px, py]) => [px + cab * (CAR.long / 2 - 4), py])); ctx.fill();
+    trace(ctx, screen(seed, cab)); ctx.fill();
   }
   if (full) {
     ctx.fillStyle = PAL.ink; ctx.beginPath();
-    for (let i = 0; i < 8; i++) if (full[i]) { const [sx, sy] = seat(i); const j = random(seed * 3 + i * 17); dot(ctx, sx - cab * 1.2 + (j() - 0.5) * 0.5, sy + (j() - 0.5) * 0.5, 1.95, seed + i * 13); }
+    for (let i = 0; i < 8; i++) if (full[i]) { const [sx, sy] = seat(i); const j = random(seed * 3 + i * 17); dot(ctx, sx * (cab || 1) + (j() - 0.5) * 0.5, sy + (j() - 0.5) * 0.5, 1.95, seed + i * 13); }
     ctx.fill();
   }
   ctx.restore();
+}
+
+// A short coupling joins each pair of carriages and turns with them.
+export function couplings(ctx, all, k = 1) {
+  ctx.fillStyle = INK.ink;
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1], b = all[i], half = (CAR.long / 2 - 1) * k, p = [a.x + Math.cos(a.a) * half, a.y + Math.sin(a.a) * half], q = [b.x - Math.cos(b.a) * half, b.y - Math.sin(b.a) * half], t = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, dx = Math.cos(t) * 1.5 * k, dy = Math.sin(t) * 1.5 * k;
+    trace(ctx, [[p[0] + dx, p[1] + dy], [q[0] + dx, q[1] + dy], [q[0] - dx, q[1] - dy], [p[0] - dx, p[1] - dy]]); ctx.fill();
+  }
 }
 
 // Watercolor: a pale fill, a darker rim where the pigment dried, and a few pools.

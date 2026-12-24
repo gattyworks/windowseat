@@ -29,14 +29,14 @@ cpSync("public/fonts", "dist/fonts", { recursive: true });
 cpSync("public/og", "dist/og", { recursive: true });
 cpSync("public/touch-icon.png", "dist/touch-icon.png");
 asset("wordmark.svg", shape.wordmark());
-put("dist/icon.svg", shape.mark()); asset("mark.svg", shape.mark());
+put("dist/icon.svg", shape.markSmall()); asset("mark-small.svg", shape.markSmall()); asset("mark.svg", shape.mark());
 
 // Styles. tokens.json is the only place a value is set.
 const tokens = Object.entries(json("src/tokens.json")).flatMap(([group, list]) => Object.entries(list).map(([name, t]) => ({
   group, name, type: t.$type, use: t.$description, value: Array.isArray(t.$value) ? `cubic-bezier(${t.$value.join(", ")})` : t.$value.replace(/^\{\w+\.(.+)\}$/, "var(--$1)") })));
 const tokenCss = ":root {\n" + tokens.map((t) => `  --${t.name}: ${t.value};`).join("\n") + "\n}\n";
 const picture = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/%20/g, " ").replace(/%3D/g, "=").replace(/%3A/g, ":").replace(/%2F/g, "/")}")`;
-const madeCss = `:root { --cut-button: ${shape.cut(3, 14, 4, 0.9, 5)}; --rule: ${picture(shape.rule())}; --frame: ${picture(shape.frame())}; --track: ${picture(shape.track())}; --siding: ${picture(shape.siding())}; --stop-ring: ${picture(shape.stopRing())}; --stop-shut: ${picture(shape.stopShut())}; --dash: ${picture(shape.dash())}; }\n`;
+const madeCss = `:root { ${Object.entries(shape.CONTROLS).map(([name, look]) => `--pen-${name}: ${picture(shape.outline(look))};`).join(" ")} --rule: ${picture(shape.rule())}; --frame: ${picture(shape.frame())}; --track: ${picture(shape.track())}; --siding: ${picture(shape.siding())}; --stop-ring: ${picture(shape.stopRing())}; --stop-shut: ${picture(shape.stopShut())}; --dash: ${picture(shape.dash())}; }\n`;
 async function css(name, before = "") {
   const { code } = await esbuild.transform(before + read(`src/styles/${name}.css`), { loader: "css", minify: true, target: ["chrome111", "safari16.4", "firefox115"] });
   return asset(`${name}.css`, named(code));

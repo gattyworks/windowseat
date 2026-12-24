@@ -1,5 +1,5 @@
 // The working parts of the design page.
-import { INK, route, stroke, strokes, trace, carriage, cars, wash, dot, CAR, TRAIN } from "../art/ink.mjs";
+import { INK, route, stroke, strokes, trace, carriage, cars, couplings, seat, wash, dot, CAR, TRAIN } from "../art/ink.mjs";
 import { shore } from "../art/world.mjs";
 import { clock, join, still } from "./clock.mjs";
 import { sheet } from "./sheet.mjs";
@@ -19,7 +19,7 @@ export function bench(root) {
     c.globalCompositeOperation = "multiply"; c.globalAlpha = 0.93; pen(cross, color === "teal" ? "orange" : "teal", 7); pen(main, color, 3);
     const at = s + 420, half = TRAIN / 2 + 5;
     c.globalCompositeOperation = "destination-out"; c.globalAlpha = 1; trace(c, stroke(main, at - half, at + half, CAR.wide + 10, 5, 0.5)); c.fill(); c.globalCompositeOperation = "source-over";
-    cars(main, at).forEach((car, i) => carriage(c, car, color, i * 17 + (Math.floor(frame / 2) % 3) * 5, { cab: (dir > 0 ? i === 3 : i === 0) ? dir : 0, full: Array.from({ length: 8 }, (_, n) => (n * 7 + i * 3) % 5 > 1) }));
+    couplings(c, cars(main, at)); cars(main, at).forEach((car, i) => carriage(c, car, color, i * 17 + (Math.floor(frame / 2) % 3) * 5, { cab: (dir > 0 ? i === 3 : i === 0) ? dir : 0, full: Array.from({ length: 8 }, (_, n) => (n * 7 + i * 3) % 5 > 1) }));
   }
   form.addEventListener("input", () => { form.querySelectorAll("output").forEach((o) => { o.textContent = form.elements[o.htmlFor[0].replace("bench-", "")].value; }); draw(); });
   form.addEventListener("reset", () => setTimeout(() => form.dispatchEvent(new Event("input"))));
@@ -35,7 +35,7 @@ export function tempo(root) {
     const line = route([[-20, h * 0.5], [w * 0.4, h * 0.44], [w + 20, h * 0.54]], { wobble: 1.6, seed: 3 }); c.globalAlpha = 0.93; c.fillStyle = INK.plum;
     for (const k of strokes(line, 8, 4)) { trace(c, k.poly); c.fill(); }
     c.globalCompositeOperation = "destination-out"; c.globalAlpha = 1; trace(c, stroke(line, x, x + TRAIN + 10, CAR.wide + 8, 5, 0.5)); c.fill(); c.globalCompositeOperation = "source-over";
-    cars(line, x + TRAIN / 2 + 5).forEach((car, i) => carriage(c, car, "plum", i * 17 + (frame % 3) * 5, { cab: (dir > 0 ? i === 3 : i === 0) ? dir : 0, full: Array(8).fill(true) }));
+    couplings(c, cars(line, x + TRAIN / 2 + 5)); cars(line, x + TRAIN / 2 + 5).forEach((car, i) => carriage(c, car, "plum", i * 17 + (frame % 3) * 5, { cab: (dir > 0 ? i === 3 : i === 0) ? dir : 0, full: Array(8).fill(true) }));
   }
   input.addEventListener("input", () => { clock.rate = Number(input.value); out.textContent = input.value; });
   addEventListener("pagehide", () => { clock.rate = 12; });
@@ -44,7 +44,7 @@ export function tempo(root) {
 // Boarding, on its own, with a button to see it again.
 export function boarding(root) {
   const host = root.querySelector(".board-art"), button = root.querySelector("button"); let t = 0, frame = 0;
-  const people = Array.from({ length: 8 }, (_, i) => ({ x: -70 + ((i * 53) % 140), y: 62 + ((i * 29) % 34), seat: [(i % 4) * 21 - 31.5, i < 4 ? -12 : 12], late: ((i * 5) % 8) * 0.075, seed: i + 3 }));
+  const people = Array.from({ length: 8 }, (_, i) => ({ x: -70 + ((i * 53) % 140), y: 62 + ((i * 29) % 34), seat: seat(i, 3), late: ((i * 5) % 8) * 0.075, seed: i + 3 }));
   const it = sheet(host, () => draw());
   function draw() {
     const { w, h, dpr, ink: c } = it; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.translate(w / 2, h / 2 - 34);

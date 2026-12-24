@@ -30,15 +30,22 @@ button { cursor: pointer; }
 .lead { font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem); line-height: 1.5; }
 .note { color: var(--pencil); font-size: 0.975rem; }
 
-/* Cut paper and pressed ink. The outlines come from the same pen as the drawings, made by the build. */
-.button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; border: 0; background: none; color: var(--slip); font-weight: 600; text-decoration: none; line-height: 1.2; text-align: center; }
-.button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--action); clip-path: var(--cut-button); transition: background-color var(--quick), transform var(--quick); }
-.button:hover { color: var(--slip); } .button:hover::before { background: var(--action-hover); }
-.button:active::before { transform: scale(0.98); }
-.button[aria-disabled="true"] { cursor: progress; } .button[aria-disabled="true"]::before { background: var(--action-hover); }
-.button svg { width: 1.1em; height: 1.1em; flex: none; }
-.button.quiet { color: var(--action); } .button.quiet::before { background: var(--tint); } .button.quiet:hover { color: var(--action-hover); } .button.quiet:hover::before { background: #e2e7eb; }
-.slip { position: relative; border: 20px solid transparent; border-image: var(--frame) 40 fill / 22px stretch; padding: clamp(0.4rem, 0.8vw, 1rem); }
+/* Every control is one soft box, drawn with the pen of the tracks. The build makes the boxes, and border-image
+   fits them to any size. The corners keep their shape, and nothing square lies behind them.
+   --pen is the look at rest, and --pen-on is the look under the pointer or the finger. */
+.button, .tool, .still, .views button { --pen: var(--pen-main); --pen-on: var(--pen-main-on); display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3.25rem; margin: 0; padding: 0 0.9rem; border: 12px solid transparent; border-image: var(--pen) 48 fill / 17px stretch; background: none; color: #fff; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition-property: transform; transition-duration: var(--quick); -webkit-tap-highlight-color: transparent; }
+.button:hover, .tool:hover, .still:hover, .views button:hover { border-image-source: var(--pen-on); }
+.button:active, .tool:active, .still:active, .views button:active { border-image-source: var(--pen-on); transform: translateY(1px) scale(0.985); }
+.button:focus-visible, .tool:focus-visible, .still:focus-visible, .views button:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; border-radius: 15px; }
+.button:hover { color: #fff; } .button svg, .tool svg { width: 1.1em; height: 1.1em; flex: none; }
+.button.quiet { --pen: var(--pen-quiet); --pen-on: var(--pen-quiet-on); color: var(--action); } .button.quiet:hover { color: var(--action-hover); }
+.button.small { min-height: 2.75rem; padding: 0 0.35rem; }
+.tool, .still, .views button { --pen: var(--pen-tool); --pen-on: var(--pen-tool-on); color: var(--ink); } .tool:hover, .still:hover, .views button:hover { color: var(--action-hover); }
+/* Can't be used now: gray, still readable, and it doesn't answer the pointer. */
+:is(.button, .tool):is(:disabled, [aria-disabled="true"]) { --pen: var(--pen-off); --pen-on: var(--pen-off); color: var(--pencil); cursor: not-allowed; transform: none; }
+/* Sending: it keeps its color, because the press was heard. */
+.button[aria-disabled="true"][data-busy] { --pen: var(--pen-main-on); --pen-on: var(--pen-main-on); color: #fff; cursor: progress; }
+.slip { position: relative; border: 20px solid transparent; border-image: var(--frame) 40 fill / 24px stretch; padding: clamp(0.4rem, 0.8vw, 1rem); }
 .rule { height: 12px; background: var(--rule) 0 50% / 100% 100% no-repeat; border: 0; margin: 0; }
 
 .sheet { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
@@ -48,19 +55,19 @@ button { cursor: pointer; }
 
 /* The top of every page. It stays where it is and scrolls away with the page. */
 .top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: clamp(0.9rem, 2vw, 1.6rem) clamp(1.25rem, 4vw, 3.5rem); }
-.top .brand { display: block; padding: 0.55rem 0; }
-.brand img { width: clamp(7.4rem, 6.4rem + 3.4vw, 10.4rem); height: auto; color: var(--ink); }
+.top .brand { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; }
+.brand .brand-mark { width: 1.75rem; height: 1.75rem; flex: none; }
+.brand img { width: clamp(6rem, 4.9rem + 4.6vw, 9.6rem); height: auto; }
 .top nav { display: flex; align-items: center; gap: clamp(0.2rem, 1.6vw, 1.4rem); }
 .top nav a:not(.button) { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--ink); font-weight: 600; text-decoration: none; }
 .top nav a:not(.button):hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--action); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
-.top .button { min-height: 2.75rem; padding: 0.4rem 1.1rem; }
-@media (max-width: 26rem) { .top nav a[href="/design"] { display: none; } .top .button { padding-inline: 0.9rem; } }
+.top .button { min-height: 2.75rem; padding: 0 0.35rem; }
+@media (max-width: 26rem) { .top nav a[href="/design"] { display: none; } .top .button { padding-inline: 0.1rem; } }
 
 /* Always in the same corner, on every page. */
-.still { position: fixed; z-index: 8; right: max(0.9rem, env(safe-area-inset-right)); bottom: max(0.9rem, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0 0.5rem; border: 9px solid transparent; border-image: var(--frame) 40 fill / 14px stretch; background: none; font-size: 0.95rem; font-weight: 600; }
-.still:hover { color: var(--action); }
-@media (max-width: 36rem) { .still { width: 2.9rem; padding: 0; justify-content: center; } .still-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.still { position: fixed; z-index: 8; right: max(0.8rem, env(safe-area-inset-right)); bottom: max(0.8rem, env(safe-area-inset-bottom)); min-height: 2.9rem; padding: 0 0.35rem; font-size: 0.95rem; }
 .still svg { width: 0.95rem; height: 0.95rem; } .still .play, .is-still .still .pause { display: none; } .is-still .still .play { display: block; }
+@media (max-width: 36rem) { .still { width: 2.9rem; padding: 0; } .still-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 /* The foot of every page is a small station. The trains come and go. The links stay where they are. */
 .foot { margin-top: var(--space-6); padding-bottom: 6rem; }
@@ -104,13 +111,13 @@ button { cursor: pointer; }
 .policy-art { aspect-ratio: 7 / 5; width: 100%; } .policy-art[data-scene="phone"] { aspect-ratio: 3 / 5; max-width: 13rem; }
 @media (min-width: 53.75rem) { .policy-head { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .policy-art[data-scene="phone"] { max-width: 17rem; justify-self: center; } }
 @media (min-width: 64rem) { .policy { grid-template-columns: 14rem minmax(0, 1fr); gap: 6rem; } .policy-list { position: sticky; top: 2rem; } }
-.middle { min-height: 62vh; display: grid; align-content: center; gap: 2rem 5vw; } .middle-words { display: grid; justify-items: start; gap: 1.4rem; } .middle-words p { max-width: 30rem; } .middle-art { aspect-ratio: 7 / 5; width: 100%; } .middle-art[data-scene="kept"] { aspect-ratio: 2 / 1; }
+.middle { min-height: 62vh; display: grid; align-content: center; gap: 2rem 5vw; } .middle-words { display: grid; justify-items: start; gap: 1.4rem; } .middle-words p { max-width: 30rem; } .middle-art { aspect-ratio: 7 / 5; width: 100%; } .middle-art[data-scene="leaving"] { aspect-ratio: 2 / 1; }
 @media (min-width: 53.75rem) { .middle { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } .middle-art { order: 2; } }
 .leave { display: grid; gap: 1rem 6vw; } .leave .page-head { margin: 0 0 1rem; } .leave-art { aspect-ratio: 7 / 5; width: 100%; } .leave .slip { align-self: start; max-width: 32rem; width: 100%; }
 @media (min-width: 53.75rem) { .leave { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .leave .page-head { align-self: end; } .leave-art { grid-column: 2; grid-row: 1 / 3; } }
 
 /* Forms */
-.list-form { display: grid; gap: 1.25rem; }
+.list-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .list-form label.field-name { display: block; font-weight: 600; margin-bottom: 0.4rem; }
 .field { width: 100%; min-height: 3.25rem; padding: 0.7rem 1rem; border: 2px solid var(--pencil); border-radius: 0.6rem 0.75rem 0.55rem 0.7rem; background: #fff; font-size: 1.0938rem; }
 .field:hover { border-color: var(--ink); } .field:focus { border-color: var(--action); outline: 3px solid var(--action); outline-offset: 1px; }
@@ -128,5 +135,5 @@ button { cursor: pointer; }
 .form-done svg { width: 1.6rem; height: 1.6rem; flex: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-@media (forced-colors: active) { .button, .still, .slip { border: 2px solid; } .agree input { appearance: auto; } .sheet { mix-blend-mode: normal; } }
+@media (forced-colors: active) { .button, .tool, .still, .views button, .slip { border: 2px solid; border-image: none; } .agree input { appearance: auto; } .sheet { mix-blend-mode: normal; } }
 @media print { .still, .foot .scene, .top nav { display: none; } }

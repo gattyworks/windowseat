@@ -125,10 +125,10 @@ export const SCENES = {
     after: (ctx) => { pen(ctx, [[318, 128], [320, 216]], 13, "ink", 0.95, 3); brick(ctx, 334, 148, 24, 11, "ink", 4); brick(ctx, 335, 196, 24, 11, "ink", 5); dashes(ctx, [[356, 172], [520, 168]], 4, "plum", 0.4, 6, 18); },
   },
 
-  // The wishlist: one large carriage with a seat kept free. The form moves it.
-  kept: {
-    size: [250, 128], alt: "Part of a large blue train at a platform. A ring marks one empty seat.",
-    lines: [line("w1", "blue", [[-1200, 50], [-200, 56], [120, 48], [300, 54], [1500, 48]], [at("stand", "", 125, 50, 1), at("gone", "", 1300, 50, 1)], { off: true, quiet: true })], stands: ["stand", "stand", "gone"], seat: 13,
+  // The wishlist: a train close up. People board while the form sends, and it leaves after the address is saved.
+  leaving: {
+    size: [250, 128], alt: "People wait beside a large blue train at a platform.",
+    lines: [line("w1", "blue", [[-1200, 50], [-200, 56], [120, 48], [300, 54], [1500, 48]], [at("stand", "", 125, 50, 1), at("gone", "", 1300, 50, 1)], { off: true, quiet: true })], stands: ["stand", "stand", "gone"], waits: true,
     water: [slab(125, 104, 1400, 52, 6, "blue", 0.1)],
   },
   // The foot of every page: two tracks, one platform between them.

@@ -75,6 +75,7 @@ test("once the reader takes the map, nothing else moves it", async () => {
   point("pointerup", 120, 500); s.run(12); assert.deepEqual(window.map.eye(), held, "and not after it lifts");
   point("pointerdown", 100, 500, 1); point("pointerdown", 200, 500, 2); point("pointermove", 60, 500, 1); point("pointermove", 260, 500, 2); point("pointerup", 60, 500, 1); point("pointerup", 260, 500, 2); assert.ok(window.map.eye().z > held.z * 1.4, "two fingers zoom");
   const z = window.map.eye().z; document.querySelector('[data-zoom="-0.5"]').click(); s.run(1); assert.ok(window.map.eye().z < z * 0.7); const x = window.map.eye().x; el.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); assert.ok(window.map.eye().x > x);
+  const wider = document.querySelector('[data-zoom="-0.5"]'); for (let i = 0; i < 12; i++) { wider.click(); s.run(0.4); } assert.equal(wider.getAttribute("aria-disabled"), "true", "it says when it can't go wider"); const far = window.map.eye().z; wider.click(); s.run(1); assert.equal(window.map.eye().z, far); assert.equal(wider.disabled, false, "and keeps its place in the Tab order");
   document.querySelector("[data-again]").click(); assert.equal(window.map.mode(), "story", "the opening plays again only when asked"); assert.deepEqual(s.errors, []);
 });
 test("scrolling away in the middle of the opening goes straight to the journey", async () => {

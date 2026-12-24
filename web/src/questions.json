@@ -1,8 +1,22 @@
 [
-  ["When can I get it?", "We haven’t set a date. The app runs today as a test build, and it isn’t in any app store. Join the wishlist and we’ll write when it is ready to try."],
-  ["Which phones will it work on?", "We’re building it for Android first. We haven’t announced a version for iPhone."],
-  ["Will it cost anything?", "We haven’t decided on a price. The source code is public under the MIT license, so you can read it now."],
-  ["Does it work without a signal?", "Partly. GPS and the route line work on the phone alone. New map pictures and place search need the internet."],
-  ["Does it know my train?", "No. It knows your two places and where your phone is. It doesn’t read train numbers, timetables or delays, so use your railway’s own information for those."],
-  ["Will it use my location when I’m not on a journey?", "No. It reads your location when you press “My location”, and follows it during a journey that starts there. It stops when you end the journey."]
+  [
+    "When can I get it?",
+    "We haven’t set a date. The app runs today as a test build, and it isn’t in any app store."
+  ],
+  [
+    "Which phones will it work on?",
+    "We’re building it for Android first. We haven’t announced a version for iPhone."
+  ],
+  [
+    "Will it cost anything?",
+    "We haven’t decided on a price. The source code is public under the MIT license, so you can read it now."
+  ],
+  [
+    "Does it work without a signal?",
+    "Partly. GPS and the route line work without one. New map pictures and place search need the internet."
+  ],
+  [
+    "Will it use my location when I’m not on a journey?",
+    "No. It reads your location when you press “My location”, and follows it during a journey that starts there. It stops when you end the journey."
+  ]
 ]

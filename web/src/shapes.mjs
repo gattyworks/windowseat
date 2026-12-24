@@ -1,5 +1,5 @@
 // Still shapes for pages, made at build time with the same pen as the moving art.
-import { PAL, DEEP, block, route, stroke, strokes, toSvg, seat, random, CAR } from "./art/ink.mjs";
+import { PAL, DEEP, block, nose, screen, noise, route, stroke, strokes, toSvg, seat, random, CAR } from "./art/ink.mjs";
 import { shore } from "./art/world.mjs";
 import { wordmark as letters } from "./art/scenes.mjs";
 
@@ -14,9 +14,16 @@ export function wordmark(gap = 6, color = PAL.ink) {
 }
 export const mark = () => svg([0, 0, 64, 64], path(move(block(60, 60, 15, 8, 0.5, 4), 32, 32), DEEP.red) + path(move(block(40, 40, 9, 9, 0.4, 4), 32, 32), PAL.paper) +
   path([[12, 40], [22, 34], [36, 37], [52, 31], [52, 45], [45, 52], [19, 52], [12, 45]], PAL.leaf, ' fill-opacity=".75"') + path(press(26, 46, 9, 3), PAL.ink), ' width="64" height="64"');
+// The same window for very small places, such as a browser tab. It keeps the frame, the head and the green hills.
+// Two things change: the hills become one calm slope, and the head moves off the frame, so that at 16 pixels
+// there is a whole pixel of green on every side of it. The edges land on whole pixels too.
+export const markSmall = () => {
+  const wavy = (w, h, c, seed) => move(block(w, h, c, seed, 0.42, 3.4), 32, 32), hill = Array.from({ length: 15 }, (_, i) => { const x = 11 + i * 3; return [x, 30.4 - 6.4 * (0.5 - 0.5 * Math.cos((Math.PI * (x - 11)) / 42)) + Math.sin(i * 1.9) * 0.3]; });
+  return svg([0, 0, 64, 64], path(wavy(44, 44, 9, 9), PAL.paper) + path([...hill, [54, 45], [54, 54], [10, 54], [10, 45]], PAL.leaf, ' fill-opacity=".75"') + path(press(24, 40, 8.5, 3), PAL.ink) + `<path fill="${DEEP.red}" fill-rule="evenodd" d="${toSvg(wavy(63, 63, 16, 8))}${toSvg(wavy(40.4, 40.4, 8.5, 9))}"/>`, ' width="64" height="64"');
+};
 export function carriage(color, { gap = 3, seed = 4, cab = 1, upright = false } = {}) {
-  const w = CAR.long + 3, h = CAR.wide + 3, dots = Array.from({ length: 8 }, (_, i) => seat(i)).filter((_, i) => i !== 5);
-  const body = path(block(CAR.long, CAR.wide, 3.6, seed, 0.42, gap), DEEP[color]) + (cab ? path(move(block(2.1, 10.5, 0.6, 3, 0.25, 3), CAR.long / 2 - 4, 0), PAL.paper) : "") + dots.map(([x, y], i) => path(press(x - 1.2, y, 1.95, i + 2), PAL.ink)).join("");
+  const w = CAR.long + 6, h = CAR.wide + 3, dots = Array.from({ length: 8 }, (_, i) => seat(i)).filter((_, i) => i !== 5);
+  const body = path(cab ? nose(seed) : block(CAR.long, CAR.wide, 3.6, seed, 0.42, gap), DEEP[color]) + (cab ? path(screen(seed), PAL.paper) : "") + dots.map(([x, y], i) => path(press(x, y, 1.95, i + 2), PAL.ink)).join("");
   return upright ? body : svg([-w / 2, -h / 2, w, h], body, ' aria-hidden="true"');
 }
 // Two carriages standing on end, for the line of headings beside a note.
@@ -34,8 +41,27 @@ export const stopRing = () => ringed(PAL.ink, false);
 export const stopShut = () => svg([0, 0, 28, 28], path(press(14, 14, 11.5, 6), "#fff") + [[[7, 7], [21, 21]], [[21, 7], [7, 21]]].map((pts, i) => { const p = route(pts, { radius: 1, wobble: 0.3, step: 1, seed: i }); return path(stroke(p, 0, p.length, 4.4, i + 2, 1, 1.4), PAL.slate); }).join(""));
 export const siding = () => svg([0, 0, 9, 26], path(move(block(7.4, 14, 3, 4, 0.5, 2), 4.5, 10), "#000"));
 export const dash = () => { const p = route([[8, 10], [60, 8], [112, 12]], { wobble: 1, seed: 6 }); return svg([0, 0, 120, 20], path(stroke(p, 0, p.length, 12, 6, 1, 2.4), "#000"), ' preserveAspectRatio="none"'); };
-// The outline of a slip, cut into nine pieces by border-image so that it fits any size.
-export const frame = () => { const p = route([[60, 6], [194, 6, 16], [194, 194, 18], [6, 194, 15], [6, 6, 17], [70, 7]], { radius: 16, wobble: 0.9, step: 2, seed: 12 }); return svg([0, 0, 200, 200], path(move(block(188, 188, 14, 4, 0.2, 9), 100, 100), "#fff") + path(stroke(p, 0, p.length, 4.6, 9, 1, 3), PAL.ink), ' width="200" height="200"'); };
+// One soft box for every control and slip. The fill is the exact path that the pen follows, so the two can't
+// drift apart. The pen presses harder in some places and each side bows a little, but it is slow and calm:
+// long waves and no jitter. border-image cuts it into nine pieces so that it fits any size, and the pen is
+// lifted inside a corner, because corners are never stretched.
+export function outline({ fill = "#fff", ink = PAL.ink, width = 6.4, corner = 34, seed = 12, bow = 1.6 } = {}) {
+  const n = noise(seed), p = noise(seed + 40), e = 7, f = 200 - e, c = corner, pts = [];
+  const side = (ax, ay, bx, by, k) => { for (let i = 0; i <= 12; i++) { const t = i / 12, off = bow * n(k * 9 + t * 2.2) * Math.sin(Math.PI * t), l = Math.hypot(bx - ax, by - ay); pts.push([ax + (bx - ax) * t + ((by - ay) / l) * off, ay + (by - ay) * t - ((bx - ax) / l) * off]); } };
+  const turn = (cx, cy, from, k) => { const r = c * (1 + 0.07 * n(k * 5 + 60)); for (let i = 1; i < 9; i++) { const a = from + (i / 9) * (Math.PI / 2), s = Math.sign(Math.cos(from + Math.PI / 4)), q = Math.sign(Math.sin(from + Math.PI / 4)); pts.push([cx + s * (c - r) + Math.cos(a) * r, cy + q * (c - r) + Math.sin(a) * r]); } };
+  side(e + c, e, f - c, e, 1); turn(f - c, e + c, -Math.PI / 2, 1); side(f, e + c, f, f - c, 2); turn(f - c, f - c, 0, 2);
+  side(f - c, f, e + c, f, 3); turn(e + c, f - c, Math.PI / 2, 3); side(e, f - c, e, e + c, 4); turn(e + c, e + c, Math.PI, 4);
+  const m = pts.length, half = (i) => (width / 2) * (1 + 0.24 * p((i / m) * 9)), edge = (way) => pts.map(([x, y], i) => { const [ax, ay] = pts[(i + m - 1) % m], [bx, by] = pts[(i + 1) % m], l = Math.hypot(bx - ax, by - ay) || 1, h = half(i) * way; return [x + ((by - ay) / l) * h, y - ((bx - ax) / l) * h]; });
+  return svg([0, 0, 200, 200], path(pts, fill) + `<path fill="${ink}" fill-rule="evenodd" d="${toSvg(edge(1))}${toSvg(edge(-1))}"/>`, ' width="200" height="200"');
+}
+export const frame = () => outline({ width: 5.2, corner: 26 });
+// Main, quiet and small controls, each at rest and under the pointer, and one that can't be used now.
+export const CONTROLS = {
+  main: { fill: "#1f558f", ink: "#143f6e", seed: 21 }, "main-on": { fill: "#143f6e", ink: "#0c2b4e", seed: 21 },
+  quiet: { fill: "#ffffff", ink: "#1f558f", seed: 34 }, "quiet-on": { fill: "#e6eef6", ink: "#143f6e", seed: 34 },
+  tool: { fill: "#ffffff", ink: PAL.ink, seed: 47 }, "tool-on": { fill: "#e6eef6", ink: "#143f6e", seed: 47 },
+  off: { fill: "#eef1f3", ink: "#8a8f97", seed: 34, width: 4.6 },
+};
 export const buffer = () => { const v = (pts, w, seed) => { const p = route(pts, { radius: 2, wobble: 0.5, step: 2, seed }); return path(stroke(p, 0, p.length, w, seed, 1, 2), PAL.ink); }; return svg([0, 0, 58, 40], v([[6, 8], [52, 7]], 8, 3) + v([[17, 10], [17, 30]], 6, 4) + v([[41, 10], [41, 30]], 6, 5), ' class="buffer" aria-hidden="true"'); };
 // A question mark drawn as a railway line. The point is a passenger who is still waiting.
 export const ask = () => { const p = route([[24, 74], [22, 22, 46], [140, 14, 56], [150, 104, 50], [82, 116, 34], [84, 176]], { radius: 44, seed: 4 }); return svg([0, 0, 176, 236], strokes(p, 17, 5, 2.6).map((k) => path(k.poly, PAL.orange, ' fill-opacity=".93"')).join("") + path(press(85, 212, 11, 3), PAL.ink), ' class="ask" aria-hidden="true"'); };
@@ -56,20 +82,10 @@ export function parts() {
   const single = route([[14, 74], [80, 70], [130, 44], [206, 46]], { seed: 3 }), crowd = [[60, 44], [82, 60], [104, 40], [120, 70], [144, 52], [98, 82], [160, 78]];
   return [
     ["Line", svg(box, ink(single, 13, PAL.red, 3))], ["Crossing", svg(box, ink(cross, 13, PAL.teal, 5) + ink(other, 13, PAL.orange, 9))],
-    ["Carriage", svg([-26, -14.2, 52, 28.4], path(block(CAR.long, CAR.wide, 3.6, 4), DEEP.green) + path(move(block(2.1, 10.5, 0.6, 3, 0.25), CAR.long / 2 - 4, 0), PAL.paper))],
+    ["Carriage", svg([-26, -14.2, 52, 28.4], path(nose(4), DEEP.green) + path(screen(4), PAL.paper))],
     ["Passenger", svg(box, crowd.map(([x, y], i) => path(press(x, y, 6.4, i + 3), PAL.ink)).join(""))],
     ["Water", svg(box, `<g fill-opacity=".56" stroke="${PAL.water}" stroke-opacity=".6" stroke-width="2.4">${path(shore(110, 60, 88, 44, 12), PAL.water)}</g>`)],
     ["Slip", svg(box, path(move(block(190, 92, 5, 5, 0.9, 4), 112, 64), PAL.ink) + path(move(block(183, 85, 3, 6, 0.8, 4), 112, 64), "#fff"))],
     ["Window", svg(box, path(move(block(170, 108, 20, 3, 0.8, 4), 110, 60), DEEP.red) + path(move(block(136, 76, 13, 4, 0.7, 4), 110, 60), PAL.paper) + path(press(72, 92, 13, 4), PAL.ink))],
   ];
-}
-// A rough outline that keeps its roughness at any size: positions in percent, shake in pixels.
-export function cut(seed, across, down, shake, corner) {
-  const next = random(seed), j = () => +((next() - 0.5) * 2 * shake + shake).toFixed(1), out = [];
-  const pct = (i, n) => `calc(${+((i / n) * 100).toFixed(1)}% + ${+((1 - (2 * i) / n) * corner).toFixed(1)}px)`, end = (v) => `calc(100% - ${v}px)`;
-  for (let i = 0; i <= across; i++) out.push(`${pct(i, across)} ${j()}px`);
-  for (let i = 0; i <= down; i++) out.push(`${end(j())} ${pct(i, down)}`);
-  for (let i = across; i >= 0; i--) out.push(`${pct(i, across)} ${end(j())}`);
-  for (let i = down; i >= 0; i--) out.push(`${j()}px ${pct(i, down)}`);
-  return `polygon(${out.join(",")})`;
 }

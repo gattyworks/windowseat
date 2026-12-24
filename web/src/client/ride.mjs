@@ -1,7 +1,7 @@
 // The home page story. One canvas stays in place while the page scrolls over it.
 // It opens close to one platform, follows a train away and draws back to show the network.
 // The reader can take the camera at any moment. Scrolling then takes the red train to the sea.
-import { build, LEAD, VIEWS } from "../art/world.mjs";
+import { build, LEAD, VIEWS, WARM } from "../art/world.mjs";
 import { simulate, rider } from "../art/sim.mjs";
 import { drawWater, drawInk, pose } from "../art/draw.mjs";
 import { drawWindow } from "../art/window.mjs";
@@ -9,7 +9,6 @@ import { block, trace, cars, clamp, mix, ease, CAR, TRAIN } from "../art/ink.mjs
 import { join, onStill, still } from "./clock.mjs";
 import { sheet } from "./sheet.mjs";
 
-const WARM = 288; // ticks before the first drawing. At this moment no other train is in the way of the opening shot.
 const TILT = -0.2; // the first camera leans, as the last one does
 
 export function ride(root) {
@@ -71,6 +70,9 @@ export function ride(root) {
     glide = 0;
   }
   const bounds = (e) => { e.z = clamp(e.z, cover({ w: 1500, h: 1500 }), 4.6); e.x = clamp(e.x, 150, 1480); e.y = clamp(e.y, 30, 1280); return e; };
+  // A button that can't do more says so. It stays in the Tab order, so nobody loses their place.
+  const steps = [...root.querySelectorAll("[data-zoom]")];
+  function limits() { if (!eye) return; const low = eye.z <= cover({ w: 1500, h: 1500 }) * 1.01, high = eye.z >= 4.55; for (const b of steps) { const full = Number(b.dataset.zoom) > 0 ? high : low; if ((b.getAttribute("aria-disabled") === "true") !== full) b.setAttribute("aria-disabled", String(full)); } }
   function move(dx, dy) { const c = Math.cos(-eye.r), s = Math.sin(-eye.r); eye.x -= (dx * c - dy * s) / eye.z; eye.y -= (dx * s + dy * c) / eye.z; bounds(eye); if (still()) draw(); }
   // Zooms around a point on the screen, so whatever is under the finger stays there.
   function zoom(by, px = slot.x + slot.w / 2, py = slot.y + slot.h / 2) {
@@ -124,7 +126,7 @@ export function ride(root) {
     if (at !== seen || open || opened) { drawWater(it.water, world, cam, w, h, dpr); keep(it.water, edge); seen = at; }
     const boarding = clamp((kk - 0.3) / 0.98);
     drawInk(it.ink, world, sim, cam, w, h, dpr, frame, pose(plan, go, boarding, left, frame));
-    keep(it.ink, edge);
+    keep(it.ink, edge); limits();
     if (open > 0.01) {
       // The window grows out of the train it belongs to.
       const end = broad.matches ? { x: w * 0.43, y: h * 0.16, w: w * 0.52, h: h * 0.66 } : { x: 14, y: h * 0.09, w: w - 28, h: h * 0.44 };
@@ -190,7 +192,7 @@ export function ride(root) {
   root.querySelectorAll("[data-follow]").forEach((b) => b.addEventListener("click", () => ride(network.find((t) => t.line.id === b.dataset.follow), b)));
   // Follows whichever train is closest to the middle of what you are looking at.
   $("[data-any]").addEventListener("click", (e) => { const far = (t) => { const [x, y] = t.line.path.at(t.s); return Math.hypot(x - eye.x, y - eye.y); }; ride([...network].sort((a, b) => far(a) - far(b))[0], e.currentTarget); });
-  root.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => { take(); const by = Number(b.dataset.zoom); if (still()) zoom(Math.exp(by)); else glide += by; }));
+  steps.forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") === "true") return; take(); const by = Number(b.dataset.zoom); if (still()) zoom(Math.exp(by)); else glide += by; }));
   again.addEventListener("click", () => { replay(); $("[data-any]").focus({ preventScroll: true }); });
   $("[data-stop]").addEventListener("click", () => stop());
   $("[data-next]").addEventListener("click", () => start(network[(network.indexOf(follow) + 1) % network.length]));

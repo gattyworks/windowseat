@@ -1,7 +1,7 @@
 // Puts the world on a canvas for one camera. Two sheets: the washes underneath,
 // the ink on top. A passing train lifts the ink around it, so its line and any line
 // it crosses stop short of the paint, as they would if someone drew the train first.
-import { INK, cars, carriage, seat, dot, stroke, trace, wash, noise, clamp, mix, CAR, TRAIN } from "./ink.mjs";
+import { INK, cars, carriage, couplings, seat, dot, stroke, trace, wash, noise, clamp, mix, CAR, TRAIN } from "./ink.mjs";
 import { WIDTH } from "./world.mjs";
 import { board } from "./sim.mjs";
 
@@ -66,6 +66,7 @@ export function drawInk(ctx, world, sim, cam, w, h, dpr, frame, ride = null) {
   ctx.fill(); ctx.restore();
 }
 function carriages(ctx, m, frame, fine) {
+  couplings(ctx, m.cars, m.k);
   const boil = Math.floor(frame / 2) % 3;
   m.cars.forEach((car, i) => {
     const dir = m.t ? m.t.dir : 1, last = m.cars.length - 1, cab = (dir > 0 ? i === last : i === 0) ? dir : 0;

@@ -1,7 +1,8 @@
 // The built pages: links, words, sizes and promises.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
@@ -79,4 +80,50 @@ test("the paper and every still picture are neutral, with no yellow or cream lef
     for (let i = 0; i < data.length; i += 4 * 7) { const [r, g, b, a] = data.subarray(i, i + 4); if (a > 250 && Math.min(r, g, b) > 236) { light++; sum += r - b; if (r - b > 9) warm++; } }
     assert.ok(light > 100, file); assert.ok(Math.abs(sum / light) < 1.2 && warm / light < 0.02, `${file}: ${(sum / light).toFixed(2)}, ${warm} of ${light}`);
   }
+});
+test("every picture is our own: the drawing code makes each one again, and nothing else is let in", async () => {
+  const { createCanvas, loadImage } = await import("@napi-rs/canvas"), out = mkdtempSync(join(tmpdir(), "windowseat-art-"));
+  try {
+    execFileSync("node", ["scripts/make-art.mjs"], { env: { ...process.env, ART_OUT: out }, stdio: "ignore" });
+    const images = (folder) => files(folder).filter((f) => /\.(webp|jpe?g|png|gif|avif)$/i.test(f)).map((f) => f.slice(folder.replaceAll("\\", "/").length + 1)).sort();
+    assert.deepEqual(images("public"), images(out), "a picture in public/ was not made by scripts/make-art.mjs");
+    const dots = async (file) => { const img = await loadImage(readFileSync(file)), c = createCanvas(img.width, img.height), x = c.getContext("2d"); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height).data; };
+    // Another computer may round a color a little differently, so this allows a small average difference.
+    for (const file of images("public")) { const a = await dots(join("public", file)), b = await dots(join(out, file)); assert.equal(a.length, b.length, file); let sum = 0; for (let i = 0; i < a.length; i += 16) sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); assert.ok(sum / (a.length / 16) < 2, `${file} differs from what the code draws`); }
+  } finally { rmSync(out, { recursive: true, force: true }); }
+  // The script opens one font and two drawings of our own that it holds in memory.
+  const script = read("scripts/make-art.mjs"); assert.deepEqual([...script.matchAll(/loadImage\(([^;]*?)\)\)?[;,]/g)].map((m) => m[1].match(/shape\.\w+/)?.[0]), ["shape.wordmark", "shape.mark"]); assert.ok(!/readFileSync|fetch\(|https?:/.test(script));
+  // Nothing on the site plays a film, holds a picture inside its code or loads one from elsewhere.
+  for (const f of built) { assert.ok(!/\.(mp4|m4v|mov|webm|gif|avif)$/i.test(f), f); if (/\.(html|js|css|svg|mjs)$/.test(f)) assert.ok(!/<video|<iframe|<embed|<object|<image|data:(image\/(?!svg)|video)/i.test(read(f)), f); }
+  const kit = readFileSync("dist/windowseat-kit.zip").toString("latin1"); assert.ok(!/<image|data:image|\x89PNG|RIFF|ftyp|\xff\xd8\xff/.test(kit), "the kit holds only drawings made of outlines");
+});
+test("every control is one drawn box: the fill follows the pen, the pen varies calmly and no rectangle lies behind", async () => {
+  const { CONTROLS, outline } = await import("../src/shapes.mjs"), points = (d) => d.slice(1, -1).split("L").map((p) => p.split(" ").map(Number));
+  for (const [name, look] of Object.entries(CONTROLS)) {
+    const [fill, pen] = [...outline(look).matchAll(/ d="([^"]+)"/g)].map((m) => m[1]), body = points(fill), [outer, inner] = pen.split("Z").filter(Boolean).map((d) => points(d + "Z")); assert.equal(outer.length, body.length, name);
+    const widths = body.map(([x, y], i) => { const middle = Math.hypot((outer[i][0] + inner[i][0]) / 2 - x, (outer[i][1] + inner[i][1]) / 2 - y); assert.ok(middle < 0.15, `${name}: the fill leaves its outline`); return Math.hypot(outer[i][0] - inner[i][0], outer[i][1] - inner[i][1]); });
+    const most = Math.max(...widths), least = Math.min(...widths); assert.ok(most / least > 1.12 && most / least < 1.9, `${name}: pressure ${(most / least).toFixed(2)}`);
+    for (let i = 1; i < widths.length; i++) assert.ok(Math.abs(widths[i] - widths[i - 1]) < 1.1, `${name}: jitter`);
+    for (const [x, y] of body) assert.ok(!((x < 14 || x > 186) && (y < 14 || y > 186)), `${name}: a sharp corner`);
+  }
+  const base = read("src/styles/base.css"), rule = base.slice(base.indexOf(".button, .tool, .still, .views button {")).split("}")[0]; assert.match(rule, /background: none/); assert.match(rule, /border-image: var\(--pen\)/); assert.ok(!files("src/styles").some((f) => /cut-button|cut-slip/.test(read(f))));
+});
+test("the words on every control can be read, and every control is large enough to press", async () => {
+  const { CONTROLS } = await import("../src/shapes.mjs"), light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }, c = (n) => tokens.plain[n].$value;
+  const words = { main: "#ffffff", "main-on": "#ffffff", quiet: c("blue"), "quiet-on": c("blue-deep"), tool: c("ink"), "tool-on": c("blue-deep"), off: c("pencil") };
+  for (const [name, look] of Object.entries(CONTROLS)) { assert.ok(ratio(words[name], look.fill) >= 4.5, name); if (name !== "off" && look.fill !== CONTROLS.main.fill && !name.startsWith("main")) assert.ok(ratio(look.ink, "#ffffff") >= 3, `${name}: the edge`); }
+  const css = files("src/styles").map(read).join("\n"); for (const [, selector, size] of css.matchAll(/([^{}]*(?:\.button|\.tool|\.still)[^{}]*)\{[^}]*min-height: ([\d.]+)rem/g)) assert.ok(Number(size) >= 2.75, selector);
+  assert.match(css, /:focus-visible[^{]*\{ outline: 3px solid var\(--action\)/); assert.match(css, /prefers-reduced-motion: reduce\) \{ \*[^}]*transition-duration: 0\.01ms !important/);
+});
+test("the landing page says only what the app does", () => {
+  const { doc } = pages.find((p) => p.file === "dist/index.html"), text = doc.querySelector("main").textContent.replace(/\s+/g, " "), app = (f) => read("../src/" + f);
+  assert.equal(doc.querySelector("h1").textContent, "See where you are on your train journey."); assert.match(doc.querySelector(".hero").textContent, /Coming soon to Android/); assert.equal(doc.querySelector(".hero-actions .button").getAttribute("href"), "#wishlist");
+  // Words that would promise a seat, a railway feed or an arrival time.
+  for (const no of [/reserv/i, /\byour seat\b/i, /keep (you )?a seat/i, /real[- ]time/i, /live (train|feed|times|tracking)/i, /on time/i, /exactly when/i, /never miss/i, /guarantee/i, /\biphone app\b/i, /download (it )?now/i]) assert.ok(!no.test(text), String(no));
+  assert.match(text, /The time left is an estimate from distance and speed/); assert.match(text, /doesn’t know about delays, platforms or cancellations/);
+  // If the app changes, these fail, and the words need another look.
+  assert.equal(app("data/stations.ts").match(/source: 'station' \}/g).length, 10); assert.equal(app("components/JourneyScreen.tsx").match(/\{ id: '\w+', label: '\w+', icon/g).length, 3); assert.match(app("components/ActiveJourney.tsx"), /useLiveGps = origin\.source === 'current'/); assert.match(app("App.tsx"), /windowseat:last-route/); assert.match(app("lib/audio.ts"), /startRailSound/);
+});
+test("the mark keeps its one passenger, its hills and its frame in both drawings", async () => {
+  const { mark, markSmall } = await import("../src/shapes.mjs"), fills = (svg) => [...svg.matchAll(/fill="(#\w+)"/g)].map((m) => m[1]).sort(); assert.deepEqual(fills(mark()), fills(markSmall())); assert.equal(read("dist/icon.svg"), markSmall()); assert.ok(read("dist/design.html").includes("/assets/mark."));
 });

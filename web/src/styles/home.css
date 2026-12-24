@@ -6,22 +6,20 @@
 /* A phone: words, then a map as wide as the screen that takes all the height that is left. */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-areas: "copy" "map"; grid-template-rows: auto minmax(20rem, 1fr); grid-template-columns: minmax(0, 1fr); padding: 4.5rem 0 0; }
 .hero-copy { grid-area: copy; display: grid; gap: 0.75rem; align-content: start; padding: 0 1.25rem 0.9rem; }
-.hero h1 { font-size: clamp(2.35rem, 10.4vw, 3.8rem); max-width: 8em; text-wrap: wrap; }
+.hero h1 { font-size: clamp(2.1rem, 10.2vw, 3.8rem); max-width: 7.2em; text-wrap: balance; }
 .hero-copy p { max-width: 31rem; line-height: 1.45; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; align-items: center; }
+.hero-copy strong { font-weight: 600; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; } @media (max-width: 27rem) { .hero-actions .button { padding: 0 0.5rem; } }
 .hero-map { grid-area: map; position: relative; min-width: 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .hero-map:focus-visible { outline-offset: -5px; } .hero-map.is-near { cursor: pointer; } .hero-map.is-held { cursor: grabbing; }
 .hero-map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26px); mask-image: linear-gradient(to bottom, transparent, #000 26px); }
 .ride:has(.ride-stage.is-live) .hero-map img { visibility: hidden; }
 .map-tools { grid-area: map; align-self: end; justify-self: start; position: relative; z-index: 2; display: none; flex-wrap: wrap; gap: 0.4rem; padding: 0 0 max(0.9rem, env(safe-area-inset-bottom)) 0.9rem; }
 .has-script .map-tools { display: flex; }
-.tool { display: inline-flex; align-items: center; justify-content: center; min-width: 2.9rem; min-height: 2.9rem; padding: 0 0.5rem; border: 9px solid transparent; border-image: var(--frame) 40 fill / 14px stretch; background: none; font-weight: 600; }
-.tool:hover { color: var(--action); } .tool:active { transform: scale(0.97); } .tool.square { padding: 0; } .tool svg { width: 1.15rem; height: 1.15rem; }
+.tool { min-height: 2.9rem; min-width: 2.9rem; padding: 0 0.3rem; } .tool.square { width: 2.9rem; padding: 0; }
 .picker { display: none; }
 .follow { grid-area: map; align-self: end; justify-self: start; z-index: 3; margin: 0 0.9rem 4.4rem; max-width: calc(100% - 1.8rem); padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; }
 .follow-text { font-weight: 600; min-width: min(15rem, 100%); }
-.follow button:not(.button) { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
-.follow .button { min-height: 2.75rem; }
 .leg { min-height: 128vh; min-height: 128svh; display: grid; align-items: end; padding: 0 1.25rem 22vh; scroll-margin-top: -14vh; pointer-events: none; }
 .leg .slip { pointer-events: auto; max-width: 28rem; padding: 0.4rem 0.5rem; display: grid; gap: 0.7rem; }
 .leg h2 { font-size: clamp(1.7rem, 1.4rem + 1.3vw, 2.5rem); }
@@ -30,7 +28,7 @@
 /* A wide screen: words and the button on the left, a large map that runs off the other three sides. */
 @media (min-width: 53.75rem), (min-width: 36rem) and (max-height: 32rem) {
   .hero { grid-template-areas: "copy map" "picker map"; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr); padding: 0; }
-  .hero-copy { gap: 1.5rem; padding: clamp(8rem, 23vh, 14rem) 0 0 clamp(1.25rem, 4vw, 3.5rem); } .hero h1 { font-size: clamp(2.6rem, 1rem + 4.3vw, 5.9rem); max-width: 6em; }
+  .hero-copy { gap: 1.5rem; padding: clamp(8rem, 23vh, 14rem) 0 0 clamp(1.25rem, 4vw, 3.5rem); } .hero h1 { font-size: clamp(2.5rem, 0.7rem + 3.7vw, 5.2rem); max-width: 7.4em; }
   .hero-copy p { font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); max-width: 25rem; }
   .hero-map { margin-top: 4.6rem; } .hero-map img { -webkit-mask-image: linear-gradient(to right, transparent, #000 17%); mask-image: linear-gradient(to right, transparent, #000 17%); }
   .map-tools { justify-self: end; padding: 0 clamp(12rem, 16vw, 15rem) 0.9rem 0; } .map-tools [data-any] { display: none; }
@@ -41,7 +39,7 @@
   .follow { margin: 0 0 1.4rem 4rem; }
   .leg { align-items: center; padding: 0 clamp(1.25rem, 6vw, 6rem); } .leg .slip { max-width: min(27rem, 33vw); padding: 0.9rem 1rem; } .leg:last-child { padding-bottom: 0; }
 }
-@media (max-height: 44rem) and (max-width: 53.74rem) { .hero { padding-top: 4rem; } .hero-copy { gap: 0.55rem; } .hero h1 { font-size: 2.2rem; } }
+@media (max-height: 44rem) and (max-width: 53.74rem) { .hero { padding-top: 4rem; } .hero-copy { gap: 0.55rem; } .hero h1 { font-size: 2.05rem; } }
 @media (max-height: 32rem) and (min-width: 36rem) { .hero-copy { padding-top: 4.6rem; gap: 0.6rem; } .hero h1 { font-size: 2.1rem; } .picker { display: none; } .map-tools [data-any] { display: inline-flex; } .map-tools { padding-right: 4.6rem; } .leg .slip { max-width: 38vw; } }
 
 .section { padding-top: var(--space-6); }
@@ -69,7 +67,7 @@
 .answers summary i { flex: none; width: 1.1rem; height: 1.1rem; background: var(--accent); clip-path: polygon(38% 0, 62% 2%, 63% 37%, 100% 39%, 98% 62%, 62% 61%, 60% 100%, 38% 98%, 37% 62%, 0 60%, 2% 38%, 39% 38%); transition: transform var(--quick); } .answers details[open] summary i { transform: rotate(45deg); }
 .answers details p { max-width: 38rem; padding-bottom: 1.9rem; }
 
-/* The seat with a ring around it is yours. It fills when the address is saved. */
-.platform-grid { display: grid; gap: 1.6rem 6vw; grid-template-columns: minmax(0, 1fr); } .platform-words { display: grid; gap: 1.1rem; } .platform-words h2 { max-width: 10ch; } .platform-words p { max-width: 30rem; } .platform-art { aspect-ratio: 2 / 1; width: 100%; } .form-card { min-height: 23rem; display: grid; align-content: center; align-self: center; }
+/* People board while the form is sending. The train leaves after the address is saved. */
+.platform-grid { display: grid; gap: 1.6rem 6vw; grid-template-columns: minmax(0, 1fr); } .platform-words { display: grid; gap: 1.1rem; } .platform-words h2 { max-width: 10ch; } .platform-words p { max-width: 30rem; } .platform-art { aspect-ratio: 2 / 1; width: 100%; } .form-card { min-height: 23rem; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; align-self: center; }
 @media (max-width: 53.74rem) { .platform-art { width: calc(100% + 2.5rem); margin-left: -1.25rem; } }
 @media (min-width: 53.75rem) { .platform-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .platform-words { align-self: end; } .platform-art { grid-column: 1; margin-left: calc(-1 * clamp(0rem, (100vw - 74rem) / 2, 10rem)); width: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 84%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 84%, transparent); } .form-card { grid-column: 2; grid-row: 1 / 3; } }
