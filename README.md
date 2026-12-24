@@ -59,10 +59,6 @@ The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 Location stays on the device and is used only to position the train marker. Place search goes directly to OpenStreetMap Nominatim, and map tiles are fetched from the selected provider. Windowseat contains no advertising or analytics SDK.
 
-## Website
-
-The website for https://trains.abhiigatty.com is in [`web/`](web/README.md). It has its own packages, tests and release, and shares no code with the app.
-
 ## License
 
 MIT © GattyWorks
