@@ -67,7 +67,7 @@ export function country(ctx, w, h, u, gone, frame) {
   for (let i = Math.floor(ps / pole) - 1; i * pole - ps < w + 60; i++) {
     const px = i * pole - ps, tall = h * 0.1;
     for (const drop of [22, 44]) {
-      const wire = route([[px, tall + drop * u], [px + pole * 0.25, tall + (drop + 26) * u], [px + pole * 0.5, tall + (drop + 35) * u], [px + pole * 0.75, tall + (drop + 26) * u], [px + pole, tall + drop * u]], { radius: 90 * u, step: 9 * u, wobble: 0.6 * u, seed: i + drop });
+      const wire = route([[px, tall + drop * u], [px + pole * 0.25, tall + (drop + 26) * u], [px + pole * 0.5, tall + (drop + 35) * u], [px + pole * 0.75, tall + (drop + 26) * u], [px + pole + 18 * u, tall + (drop - 2) * u]], { radius: 90 * u, step: 9 * u, wobble: 0.6 * u, seed: i + drop });
       trace(ctx, stroke(wire, 0, wire.length, 1.7 * u, i * 3 + drop, 0.6)); ctx.fill();
     }
     const post = route([[px, tall], [px + 2 * u, h + 10]], { step: 6 * u, wobble: 1 * u, seed: i });
