@@ -1,0 +1,315 @@
+{
+  "reviewed": "2026-12-24",
+  "groups": [
+    {
+      "name": "Identity and logo",
+      "weight": 15,
+      "checks": [
+        {
+          "what": "The mark has the versions this brand needs",
+          "status": "pass",
+          "evidence": "A name and a small mark, both SVG, plus a touch icon."
+        },
+        {
+          "what": "Wordmarks open without a font",
+          "status": "pass",
+          "evidence": "The name is made of outlines. Drawn with resvg and WeasyPrint, no font needed."
+        },
+        {
+          "what": "Clear space and smallest size are stated",
+          "status": "pass",
+          "evidence": "In the Name section above."
+        },
+        {
+          "what": "Wrong use is described",
+          "status": "pass",
+          "evidence": "In the Name section above."
+        },
+        {
+          "what": "The kit opens with its license",
+          "status": "pass",
+          "evidence": "A test reads the ZIP. READ-ME-FIRST.md is the first file."
+        }
+      ]
+    },
+    {
+      "name": "Color and typography",
+      "weight": 12,
+      "checks": [
+        {
+          "what": "Guide colors match the live site",
+          "status": "pass",
+          "evidence": "The guide and the styles are built from the same tokens.json."
+        },
+        {
+          "what": "Text has enough contrast in each theme",
+          "status": "pass",
+          "evidence": "A test measures all six text colors on both papers. The lowest is 5.85 to 1."
+        },
+        {
+          "what": "Two colors can be compared",
+          "status": "pass",
+          "evidence": "A test ran the tool: ink on paper gives 12.82 to 1."
+        },
+        {
+          "what": "Every font loads",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Text follows the browser text size",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "name": "Shape and spacing",
+      "weight": 10,
+      "checks": [
+        {
+          "what": "The shapes come from one file",
+          "status": "pass",
+          "evidence": "Every shape is made by src/art/ink.mjs."
+        },
+        {
+          "what": "Each shape can be copied",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Spacing steps are shown",
+          "status": "pass",
+          "evidence": "In the Space section above."
+        },
+        {
+          "what": "Nested corners follow one rule",
+          "status": "n/a",
+          "evidence": "Cut paper has uneven corners on purpose."
+        },
+        {
+          "what": "The rest of the site uses the same shapes",
+          "status": "pass",
+          "evidence": "Pages, pictures and icons are made with the same pen code."
+        }
+      ]
+    },
+    {
+      "name": "Screens",
+      "weight": 10,
+      "checks": [
+        {
+          "what": "No sideways scrolling from 320 to 2560px",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Works at 400% zoom",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "The section list works on a phone",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Phone controls are at least 44px high",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Tested on real phones",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "name": "Components",
+      "weight": 10,
+      "checks": [
+        {
+          "what": "Every page shares one header and footer",
+          "status": "pass",
+          "evidence": "One layout file makes every page."
+        },
+        {
+          "what": "Repeated parts come from one place",
+          "status": "pass",
+          "evidence": "Buttons, slips, fields and notes have one source each."
+        },
+        {
+          "what": "Pop-ups work by keyboard and give focus back",
+          "status": "n/a",
+          "evidence": "The site has no pop-ups. The train caption gives focus back, and a test checks that."
+        },
+        {
+          "what": "Forms explain success and failure",
+          "status": "pass",
+          "evidence": "Tests cover success, refusal, no network, a broken answer and pressing twice."
+        },
+        {
+          "what": "One real request was sent and found",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "name": "Accessibility",
+      "weight": 12,
+      "checks": [
+        {
+          "what": "Keyboard focus is visible",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Every control has a name",
+          "status": "pass",
+          "evidence": "A test checks every page."
+        },
+        {
+          "what": "Headings are in order",
+          "status": "pass",
+          "evidence": "A test checks every page."
+        },
+        {
+          "what": "A link skips to the content",
+          "status": "pass",
+          "evidence": "On every page, from the shared layout."
+        },
+        {
+          "what": "Tested with a screen reader",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "name": "Motion",
+      "weight": 6,
+      "checks": [
+        {
+          "what": "Movement stops when a reader asks for less",
+          "status": "pass",
+          "evidence": "A test with reduced motion switched on found no running clock."
+        },
+        {
+          "what": "Each movement has a reason",
+          "status": "pass",
+          "evidence": "Written down in DESIGN.md."
+        },
+        {
+          "what": "Movement rests when out of view",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Long movement can be paused",
+          "status": "pass",
+          "evidence": "A test pauses and restarts the drawings."
+        },
+        {
+          "what": "Smooth on a real phone",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "weight": 10,
+      "checks": [
+        {
+          "what": "The first view is under 500 KB",
+          "status": "pass",
+          "evidence": "A test adds up the files and stops the build above 500 KB."
+        },
+        {
+          "what": "The largest picture is under 200 KB",
+          "status": "pass",
+          "evidence": "A test checks every picture."
+        },
+        {
+          "what": "Pictures keep their space",
+          "status": "pass",
+          "evidence": "A test finds a width and height on every picture."
+        },
+        {
+          "what": "The main thing shows within 2.5 seconds",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Measured with real visitors",
+          "status": "n/a",
+          "evidence": "The site has no analytics."
+        }
+      ]
+    },
+    {
+      "name": "Build",
+      "weight": 10,
+      "checks": [
+        {
+          "what": "Automatic tests pass",
+          "status": "pass",
+          "evidence": "npm test, December 24, 2026."
+        },
+        {
+          "what": "Links in the guide work",
+          "status": "pass",
+          "evidence": "A test follows every inside link."
+        },
+        {
+          "what": "The live site matches the build",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Works in Safari",
+          "status": "untested",
+          "evidence": ""
+        },
+        {
+          "what": "Works in Firefox",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "name": "Guide and kit",
+      "weight": 5,
+      "checks": [
+        {
+          "what": "The rules are written down",
+          "status": "pass",
+          "evidence": "DESIGN.md, also in the kit."
+        },
+        {
+          "what": "The kit is complete",
+          "status": "pass",
+          "evidence": "18 files: name, mark, seven shapes, pen, tokens, fonts, licenses and rules."
+        },
+        {
+          "what": "Changes are dated",
+          "status": "pass",
+          "evidence": "In the Changes section below."
+        },
+        {
+          "what": "Each score has evidence",
+          "status": "pass",
+          "evidence": "The build stops if a passed check has none."
+        },
+        {
+          "what": "Someone else reviewed it",
+          "status": "untested",
+          "evidence": ""
+        }
+      ]
+    }
+  ]
+}

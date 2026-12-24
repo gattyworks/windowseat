@@ -1,0 +1,16 @@
+<!-- { "title": "Leave the wishlist · Windowseat", "description": "Remove your email address from the Windowseat wishlist." } -->
+<main id="content" class="page wrap">
+  <div class="page-head"><h1>Leave the wishlist</h1><p class="lead">Write the address you joined with. We delete it at once.</p></div>
+  <div class="slip prose">
+    <form class="list-form" data-list action="/api/leave" method="post">
+      <div><label class="field-name" for="email">Email address</label>
+        <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="none" maxlength="254" required aria-describedby="email-problem" />
+        <p class="problem" id="email-problem" role="alert"></p></div>
+      <div class="bait" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+      <div><button class="button" type="submit" data-busy="Removing"><span>Remove my address</span></button><p class="problem form-problem" role="alert"></p></div>
+    </form>
+    <div class="form-done" tabindex="-1" role="status" hidden>
+      <h2>{{tick}}Done</h2><p>If that address was on the list, it is gone now. We don’t say whether it was there, so nobody can use this page to check on someone else.</p>
+    </div>
+  </div>
+</main>
