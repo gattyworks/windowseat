@@ -4,7 +4,7 @@ The coming soon website for Windowseat, with a wishlist for launch updates. It i
 
 **Address:** https://trains.abhiigatty.com
 
-![A drawn railway network beside the words: Look up. We’ll keep your place.](public/og/index.jpg)
+![A drawn railway network beside the words: See where you are on your train journey.](public/og/index.jpg)
 
 ## Run it
 

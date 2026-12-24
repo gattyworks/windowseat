@@ -1,5 +1,5 @@
 // Makes the still pictures in public/ from the live drawing code. Run it with npm run art after the art changes.
-// Its only inputs are our own drawing code and one font. It never opens a photo, a film or a downloaded picture.
+// Its only inputs are our own drawing code and two fonts. It never opens a photo, a film or a downloaded picture.
 // ART_OUT writes somewhere else, so that a test can compare the results with the files in git.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,8 +8,8 @@ globalThis.Path2D = Path2D;
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const { build, LEAD, VIEWS, WARM } = await import("../src/art/world.mjs"), { simulate, rider } = await import("../src/art/sim.mjs"), { aim, drawWater, drawInk, pose } = await import("../src/art/draw.mjs");
 const { SCENES, worldOf, lens, settle } = await import("../src/art/scenes.mjs"), { drawWindow } = await import("../src/art/window.mjs"), { PAL, random } = await import("../src/art/ink.mjs"), shape = await import("../src/shapes.mjs");
-GlobalFonts.registerFromPath("public/fonts/hammersmith-one.woff2", "Hammersmith One");
-const OUT = process.env.ART_OUT ?? "public"; for (const folder of ["assets", "og"]) { rmSync(`${OUT}/${folder}`, { recursive: true, force: true }); mkdirSync(`${OUT}/${folder}`, { recursive: true }); }
+GlobalFonts.registerFromPath("public/fonts/hammersmith-one.woff2", "Hammersmith One"); GlobalFonts.registerFromPath("public/fonts/cabin.woff2", "Cabin");
+const OUT = process.env.ART_OUT ?? "public"; for (const folder of ["assets", "og", "assets/shots"]) { rmSync(`${OUT}/${folder}`, { recursive: true, force: true }); mkdirSync(`${OUT}/${folder}`, { recursive: true }); }
 const save = (path, canvas, type, quality) => { const body = canvas.toBuffer(type, quality); writeFileSync(`${OUT}/${path}`, body); console.log(path, Math.round(body.length / 1024) + " KB"); };
 
 // Paper: short gray fibers and a little grain on pure white. Every dot is neutral. It repeats without a seam.
@@ -55,3 +55,14 @@ card("og/blog.jpg", ["Notes for", "the journey"], 76, (c) => { const ink = creat
 for (const [art, lines] of [["seat", ["Which side", "has the better", "window?"]], ["count", ["Measure a", "train’s speed", "with a watch"]], ["signal", ["What GPS can", "and can’t do", "on a train"]], ["pens", ["How the", "trains", "are drawn"]]])
   card(`og/${art}.jpg`, lines, 66, (c) => { for (const l of small(art, 700, 630)) c.drawImage(l, 500, 0); clear(c, 650); }, 60, 300);
 { const [canvas, c] = onPaper(180, 180), icon = await loadImage(Buffer.from(shape.mark())); c.globalCompositeOperation = "source-over"; c.drawImage(icon, 26, 26, 128, 128); save("touch-icon.png", canvas, "image/png"); }
+
+// The Shots page. These are small previews. The page draws the file that someone saves, at the size they ask for.
+const { POSTERS, CAROUSELS, SHAPES, drawPoster, drawSlide } = await import("../src/art/posters.mjs"), { audit, joins } = await import("./audit-shots.mjs");
+const view = { landscape: [960, 540], portrait: [540, 960], square: [640, 640], feed: [540, 675] }, quiet = (path, canvas) => writeFileSync(`${OUT}/${path}`, canvas.toBuffer("image/webp", 72)), make = (w, h) => createCanvas(Math.round(w), Math.round(h));
+for (const p of POSTERS) for (const shape of ["landscape", "portrait", "square", "feed"]) {
+  const whole = drawPoster(make, p.id, shape, ...view[shape]); audit(`${p.id}, ${shape}`, whole, drawPoster(make, p.id, shape, ...view[shape], { words: false }).canvas);
+  if (shape !== "feed") quiet(`assets/shots/${p.id}-${shape}.webp`, whole.canvas); // the 4:5 post is a size of the portrait tab
+}
+for (const set of CAROUSELS) for (const shape in SHAPES) { const [w, h] = shape === "landscape" ? [800, 450] : shape === "portrait" ? [360, 640] : [480, 480], slides = set.slides.map((_, i) => { const slide = drawSlide(make, set.id, shape, i, w, h); audit(`${set.id} ${i + 1}, ${shape}`, slide, drawSlide(make, set.id, shape, i, w, h, { words: false }).canvas); quiet(`assets/shots/${set.id}-${shape}-${i + 1}.webp`, slide.canvas); return slide.canvas; }); joins(`${set.id}, ${shape}`, slides); }
+console.log(`assets/shots ${POSTERS.length} posters and ${CAROUSELS.length} carousels, all checked`);
+card("og/shots.jpg", ["Pictures", "from the", "railway"], 76, (c) => { [["map", 560, 40, 300], ["night", 880, 40, 300], ["window", 560, 330, 300], ["no-account", 880, 330, 300]].forEach(([id, x, y, w]) => { const p = drawPoster(make, id, "square", 640, 640).canvas; c.globalCompositeOperation = "source-over"; c.drawImage(p, x, y, w - 20, w - 20); c.strokeStyle = PAL.ink; c.lineWidth = 2; c.strokeRect(x, y, w - 20, w - 20); }); });

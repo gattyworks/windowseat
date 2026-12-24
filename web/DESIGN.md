@@ -19,8 +19,8 @@ A railway map that someone drew with markers on white paper, and that kept movin
 | Reading | Cabin | The same family of ideas, easier in long text |
 | Depth | None. A slip is a second sheet with a pen outline | Shadows would gray the paper |
 | Accents | One railway color for the shapes of each section. Never for words or controls | You can tell where you are, and blue still means press |
-| Header | Name left, links right, not sticky | Few places to go, and the drawing needs the room |
-| Geography | An invented country with ten network lines and three branches | No real map is copied |
+| Header | Name, wishlist and menu. Wide screens also show Blog, Design and Shots. Not sticky | Few places to go, and the drawing needs the room |
+| Geography | An invented lake town with nine network lines and three branches | It started from an empty sheet. No real map, film or other drawing is copied |
 
 Values live in `src/tokens.json`. Drawing colors live in `PAL` in `src/art/ink.mjs` and match the line tokens.
 
@@ -39,7 +39,7 @@ Values live in `src/tokens.json`. Drawing colors live in `PAL` in `src/art/ink.m
 - Twelve drawings a second for trains, people and edges. The camera draws on every frame, and only while it moves.
 - **Trains and people travel. Words don't.**
 - Passengers are never created, removed or faded.
-- Reduced motion or "Pause drawings": no running clock. Each scene rests on one finished picture with a train in view.
+- Reduced motion, or Motion turned off in the menu: no running clock. Each scene rests on one finished picture with a train in view.
 - Nothing draws out of view or in a hidden tab. A slow device gets a softer picture, not a slower one.
 
 ### The opening
@@ -61,7 +61,7 @@ A finger that moves up or down always scrolls the page. The mouse wheel does too
 
 ### The station at the foot of every page
 
-Two tracks share one platform. A train slows, people get off, others board, it leaves and the platform settles. The next one comes about a quarter of a minute later. The links below never move.
+Two tracks share one platform. A train slows, people get off, others board, it leaves and the platform settles. The next one comes about a quarter of a minute later. Below it is the directory: the name, a short line, three groups and a quiet row of policies. It is as tall as its content and never moves.
 
 ### Why there is no shader
 
@@ -74,7 +74,7 @@ We looked for a scene where one would help. The drawings need hard, uneven edges
 | What it does | A line with a stop for each thing, and a dashed siding that ends at buffers | This works. This track is closed |
 | Privacy | A train that goes around inside a phone | It stays on your device |
 | Questions | A question mark drawn as a line, with a passenger as its point | Someone is waiting for an answer |
-| Wishlist | A train with a ring around one free seat. It fills when the address is saved | That seat is yours |
+| Wishlist | A train waits at a platform. It leaves when the address is saved | You hear when it goes. Nothing is reserved |
 | Terms | A punched ticket | What you agree to |
 | Security | A closed gate, and a train that waits | We check before anything passes |
 | Accessibility | Raised dots along a platform edge | Help that you can feel |
@@ -82,6 +82,36 @@ We looked for a scene where one would help. The drawings need hard, uneven edges
 | 404 | A line that ends at the buffers | There is nothing further |
 
 They are in `src/art/scenes.mjs`. Each one covers its box, so a phone sees less of the line and the same large cars.
+
+## Buttons
+
+- One SVG in `src/shapes.mjs` draws the fill and the outline from the same edge, so no paper or rectangle shows between them.
+- Corners are round but not equal. The line gets a little heavier and lighter along its way. It doesn't shake, and the words stay straight.
+- `border-image` stretches the straight parts and leaves the corners alone, so a long label keeps the same pen.
+- Hover fills or darkens. Press moves down by one pixel. Focus adds a blue ring outside the shape. "Not available" keeps its words readable.
+
+## The mark
+
+A red train window, green hills and one dark passenger.
+
+| Drawing | Where | Why |
+| --- | --- | --- |
+| Small, `markSmall()` | Browser tab, header, footer, Shots | At 16 and 32 pixels the head stands clear of the frame, on one calm hill |
+| Large, `mark()` | 64 pixels and more, touch icon, brand kit | The first drawing reads better here, so it stays as it was |
+
+Both come from `src/art/mark.mjs`. The lowercase name didn't change.
+
+## Menu
+
+It opens from the right over the page. The cross sits where the button was. It holds every page, the **Motion** setting and the policies. Motion remembers a choice in this browser. If the device asks for less motion, it starts turned off. Without a script the menu button goes to the directory in the footer.
+
+## Shots
+
+Eighteen posters and two carousels of five slides, in `src/art/posters.mjs`. The page holds small previews. When someone picks a size, their browser draws the file from the same code, so there are no large files to host and nothing is blurred.
+
+- `npm run art` stops when words touch the art, the edge or each other, when they are too faint, or when two slides don't meet.
+- Every headline names a train or a railway. Every picture carries the name and the address.
+- They show the drawn railway only. Never draw a phone or a screen of the app in one.
 
 ## Layout
 
@@ -99,5 +129,5 @@ Simple English with a little warmth. No en or em dashes. No dates, numbers of us
 - Straighten an edge, warm the paper or put a word in a line color.
 - Let two things move the camera.
 - Put names of real railways on the drawing.
-- Move a button, a field or a paragraph.
+- Move a button, a field or a paragraph on its own.
 - Use a film, a photo or someone else's artwork.

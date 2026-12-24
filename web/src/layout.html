@@ -30,20 +30,26 @@
     <a class="skip" href="#content">Skip to content</a>
     <header class="top">
       <a class="brand" href="/" aria-label="Windowseat, home"><img class="brand-mark" src="/assets/mark-small.svg" width="64" height="64" alt="" />{{wordmark}}</a>
-      <nav aria-label="Main">{{nav}}<a class="button" href="/#wishlist">Wishlist</a></nav>
+      <nav aria-label="Main"><div class="top-links">{{nav}}</div><a class="button" href="/#wishlist">Wishlist</a><a class="tool square menu-open" href="#directory" aria-label="Menu"><i class="bars" aria-hidden="true"><b></b><b></b></i></a></nav>
     </header>
+    <dialog class="menu" id="menu" aria-label="Menu">
+      <div class="menu-in">
+        <button class="tool square menu-close" type="button" aria-label="Close menu" data-close autofocus><i class="bars" aria-hidden="true"><b></b><b></b></i></button>
+        <nav aria-label="Pages"><ul class="menu-main stops">{{menuLinks}}</ul></nav>
+        <label class="motion"><span><b>Motion</b><span class="motion-note" id="motion-note">The drawings move.</span></span><input type="checkbox" role="switch" data-motion aria-label="Moving drawings" aria-describedby="motion-note" checked /></label>
+        <nav class="menu-quiet" aria-label="Policies">{{policies}}</nav>
+      </div>
+    </dialog>
     {{main}}
-    <footer class="foot">
+    <footer class="foot" id="directory">
       <div class="scene station" data-scene="station" aria-hidden="true"><img src="/assets/station.webp" width="1400" height="300" alt="" loading="lazy" /></div>
       <div class="wrap foot-in">
-        <p class="foot-line">Put the phone down for a while.</p>
-        <div>
-          <nav class="foot-main" aria-label="Pages"><a href="/">Home</a>{{footNav}}<a href="mailto:{{email}}">Email us</a><a href="{{source}}">Source code</a></nav>
-          <nav aria-label="Policies">{{policies}}</nav>
-          <p class="note">Made by <a href="{{ownerUrl}}">{{owner}}</a>. The places in the drawings are made up.</p>
-        </div>
+        <div class="foot-brand"><a class="brand" href="/" aria-label="Windowseat, home"><img class="brand-mark" src="/assets/mark-small.svg" width="64" height="64" alt="" loading="lazy" />{{wordmark}}</a><p class="foot-line">Last stop. Thanks for riding along.</p></div>
+        <nav aria-labelledby="foot-visit"><h2 id="foot-visit">Look around</h2><ul><li><a href="/">Home</a></li><li><a href="/#wishlist">Wishlist</a></li><li><a href="/blog">Blog</a></li><li><a href="/shots">Shots</a></li></ul></nav>
+        <nav aria-labelledby="foot-made"><h2 id="foot-made">How it’s made</h2><ul><li><a href="/design">Design and brand kit</a></li><li><a href="{{source}}">Source code</a></li></ul></nav>
+        <div class="foot-talk"><h2>Talk to us</h2><p>A question, a mistake or a good train story.</p><a class="button quiet" href="mailto:{{email}}?subject=Windowseat">Write to us</a></div>
+        <div class="foot-end"><nav aria-label="Policies">{{policies}}</nav><p>Made by <a href="{{ownerUrl}}">{{owner}}</a>. The places in the drawings are made up.</p></div>
       </div>
     </footer>
-    <button class="still" type="button" hidden>{{pauseIcon}}{{playIcon}}<span class="still-word">Pause drawings</span></button>
   </body>
 </html>

@@ -8,7 +8,7 @@
         {
           "what": "The mark has the versions this brand needs",
           "status": "pass",
-          "evidence": "A name and a small mark, both SVG, plus a touch icon."
+          "evidence": "A name, a mark, a drawing of the mark for small sizes, all SVG, and a touch icon."
         },
         {
           "what": "Wordmarks open without a font",
@@ -137,7 +137,7 @@
         {
           "what": "Repeated parts come from one place",
           "status": "pass",
-          "evidence": "Buttons, slips, fields and notes have one source each."
+          "evidence": "Buttons, slips, fields, notes, the menu and dialogs have one source each."
         },
         {
           "what": "Pop-ups work by keyboard and give focus back",
@@ -209,7 +209,7 @@
         {
           "what": "Long movement can be paused",
           "status": "pass",
-          "evidence": "A test pauses and restarts the drawings."
+          "evidence": "A test turns Motion off and on in the menu, and the choice is remembered."
         },
         {
           "what": "Smooth on a real phone",

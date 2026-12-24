@@ -1,26 +1,19 @@
 // Still shapes for pages, made at build time with the same pen as the moving art.
-import { PAL, DEEP, block, nose, screen, noise, route, stroke, strokes, toSvg, seat, random, CAR } from "./art/ink.mjs";
+import { PAL, DEEP, block, move, noise, nose, press, route, screen, seat, stroke, strokes, toSvg, CAR } from "./art/ink.mjs";
 import { shore } from "./art/world.mjs";
+import { markParts } from "./art/mark.mjs";
 import { wordmark as letters } from "./art/scenes.mjs";
 
 const svg = (box, body, more = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}"${more}>${body}</svg>`;
 const path = (poly, fill, more = "") => `<path fill="${fill}"${more} d="${toSvg(poly)}"/>`;
-const press = (x, y, r, seed) => { const next = random(seed); return Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.283, k = r * (0.88 + next() * 0.24); return [x + Math.cos(a) * k, y + Math.sin(a) * k]; }); };
-const move = (poly, x, y) => poly.map(([a, b]) => [a + x, b + y]);
 
 export function wordmark(gap = 6, color = PAL.ink) {
   const { inks, head, box } = letters(gap);
   return svg(box, inks.map((poly) => path(poly, color, ' fill-opacity=".92"')).join("") + path(press(head[0], head[1], 11, 4), color), ' width="1026" height="194"');
 }
-export const mark = () => svg([0, 0, 64, 64], path(move(block(60, 60, 15, 8, 0.5, 4), 32, 32), DEEP.red) + path(move(block(40, 40, 9, 9, 0.4, 4), 32, 32), PAL.paper) +
-  path([[12, 40], [22, 34], [36, 37], [52, 31], [52, 45], [45, 52], [19, 52], [12, 45]], PAL.leaf, ' fill-opacity=".75"') + path(press(26, 46, 9, 3), PAL.ink), ' width="64" height="64"');
-// The same window for very small places, such as a browser tab. It keeps the frame, the head and the green hills.
-// Two things change: the hills become one calm slope, and the head moves off the frame, so that at 16 pixels
-// there is a whole pixel of green on every side of it. The edges land on whole pixels too.
-export const markSmall = () => {
-  const wavy = (w, h, c, seed) => move(block(w, h, c, seed, 0.42, 3.4), 32, 32), hill = Array.from({ length: 15 }, (_, i) => { const x = 11 + i * 3; return [x, 30.4 - 6.4 * (0.5 - 0.5 * Math.cos((Math.PI * (x - 11)) / 42)) + Math.sin(i * 1.9) * 0.3]; });
-  return svg([0, 0, 64, 64], path(wavy(44, 44, 9, 9), PAL.paper) + path([...hill, [54, 45], [54, 54], [10, 54], [10, 45]], PAL.leaf, ' fill-opacity=".75"') + path(press(24, 40, 8.5, 3), PAL.ink) + `<path fill="${DEEP.red}" fill-rule="evenodd" d="${toSvg(wavy(63, 63, 16, 8))}${toSvg(wavy(40.4, 40.4, 8.5, 9))}"/>`, ' width="64" height="64"');
-};
+// Both drawings of the mark come from src/art/mark.mjs, so that pages, icons and shots share one source.
+const marked = (small) => svg([0, 0, 64, 64], markParts(small).map(({ polys, fill, alpha }) => `<path fill="${fill}"${alpha ? ` fill-opacity="${alpha}"` : ""}${polys.length > 1 ? ' fill-rule="evenodd"' : ""} d="${polys.map(toSvg).join("")}"/>`).join(""), ' width="64" height="64"');
+export const mark = () => marked(false), markSmall = () => marked(true);
 export function carriage(color, { gap = 3, seed = 4, cab = 1, upright = false } = {}) {
   const w = CAR.long + 6, h = CAR.wide + 3, dots = Array.from({ length: 8 }, (_, i) => seat(i)).filter((_, i) => i !== 5);
   const body = path(cab ? nose(seed) : block(CAR.long, CAR.wide, 3.6, seed, 0.42, gap), DEEP[color]) + (cab ? path(screen(seed), PAL.paper) : "") + dots.map(([x, y], i) => path(press(x, y, 1.95, i + 2), PAL.ink)).join("");
@@ -71,10 +64,9 @@ const sign = (color, name, ...lines) => svg([0, 0, 24, 24], lines.map((points, i
 export const tick = sign(PAL.green, "sign", [[4, 13], [9.5, 19]], [[9.5, 19], [20, 5]]);
 export const cross = sign(PAL.slate, "sign", [[5, 5], [19, 19]], [[19, 5], [5, 19]]);
 export const plus = sign("currentColor", "sign", [[4, 12], [20, 12]], [[12, 4], [12, 20]]);
+export const close = sign("currentColor", "sign", [[5, 5], [19, 19]], [[19, 5], [5, 19]]);
 export const minus = sign("currentColor", "sign", [[4, 12], [20, 12]]);
 export const again = (() => { const p = route([[17.5, 6], [12, 3.6, 5], [4, 6, 6], [4, 18, 7], [12, 20.6, 6], [20, 18, 7], [20.4, 11]], { radius: 6, wobble: 0.3, step: 1, seed: 3 }), q = route([[12.5, 9.4], [18.4, 7], [18, 1]], { radius: 0.5, wobble: 0.2, step: 1, seed: 5 }); return svg([0, 0, 24, 24], [p, q].map((r, i) => path(stroke(r, 0, r.length, 3.2, i + 4, 1, 1.4), "currentColor")).join(""), ' class="sign" aria-hidden="true"'); })();
-export const pause = sign("currentColor", "pause", [[7.5, 4], [7.5, 20]], [[16.5, 4], [16.5, 20]]);
-export const play = svg([0, 0, 24, 24], '<path fill="currentColor" d="M6.2 3.4 13 7.6l7.2 4.2-6.8 4.4-7 4.3.3-8.6z"/>', ' class="play" aria-hidden="true"');
 
 export function parts() {
   const cross = route([[12, 78], [70, 60], [150, 40], [208, 34]], { seed: 6 }), other = route([[60, 8], [96, 60], [120, 112]], { seed: 8 });

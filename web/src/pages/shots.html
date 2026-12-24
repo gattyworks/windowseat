@@ -1,0 +1,13 @@
+<!-- { "title": "Shots: train pictures to save and share · Windowseat", "description": "Hand drawn railway posters and carousels from Windowseat. Save them for a story, a post, a slide or a wall, in the size you need.", "styles": ["shots"], "og": "shots" } -->
+<main id="content" class="page wrap shots" data-shots>
+  <div class="page-head"><h1>Pictures from the railway</h1><p class="lead">Eighteen posters and two long drawings. Pick a shape, then save or share the size you need. Your browser draws each file fresh, so it is always sharp.</p></div>
+  <div class="shape-tabs" role="tablist" aria-label="Shape" hidden>{{shotTabs}}</div>
+  {{shotPanels}}
+  <p class="note shots-terms">You can use these pictures under the <a href="{{source}}/blob/main/LICENSE">MIT license</a>, like the rest of the site. They show a made up railway. They aren’t pictures of the app.</p>
+  <dialog class="sizes" id="sizes" aria-labelledby="sizes-title"><div class="sizes-in slip">
+    <div class="sizes-top"><h2 id="sizes-title">Save</h2><button class="tool square" type="button" aria-label="Close" data-close autofocus>{{closeIcon}}</button></div>
+    <div class="size-list"></div>
+    <button class="button quiet" type="button" data-share hidden>Share it</button>
+    <p class="size-said" role="status"></p>
+  </div></dialog>
+</main>

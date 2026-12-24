@@ -7,6 +7,44 @@
   "email": "hello@gattyworks.com",
   "source": "https://github.com/gattyworks/windowseat",
   "updated": "2026-12-24",
-  "nav": [["/blog", "Blog"], ["/design", "Design"]],
-  "policies": [["/privacy", "Privacy"], ["/terms", "Terms"], ["/security", "Security"], ["/accessibility", "Accessibility"], ["/credits", "Credits"], ["/leave", "Leave the list"]]
+  "nav": [
+    [
+      "/blog",
+      "Blog"
+    ],
+    [
+      "/design",
+      "Design"
+    ],
+    [
+      "/shots",
+      "Shots"
+    ]
+  ],
+  "policies": [
+    [
+      "/privacy",
+      "Privacy"
+    ],
+    [
+      "/terms",
+      "Terms"
+    ],
+    [
+      "/security",
+      "Security"
+    ],
+    [
+      "/accessibility",
+      "Accessibility"
+    ],
+    [
+      "/credits",
+      "Credits"
+    ],
+    [
+      "/leave",
+      "Leave the list"
+    ]
+  ]
 }

@@ -33,14 +33,14 @@ button { cursor: pointer; }
 /* Every control is one soft box, drawn with the pen of the tracks. The build makes the boxes, and border-image
    fits them to any size. The corners keep their shape, and nothing square lies behind them.
    --pen is the look at rest, and --pen-on is the look under the pointer or the finger. */
-.button, .tool, .still, .views button { --pen: var(--pen-main); --pen-on: var(--pen-main-on); display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3.25rem; margin: 0; padding: 0 0.9rem; border: 12px solid transparent; border-image: var(--pen) 48 fill / 17px stretch; background: none; color: #fff; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition-property: transform; transition-duration: var(--quick); -webkit-tap-highlight-color: transparent; }
-.button:hover, .tool:hover, .still:hover, .views button:hover { border-image-source: var(--pen-on); }
-.button:active, .tool:active, .still:active, .views button:active { border-image-source: var(--pen-on); transform: translateY(1px) scale(0.985); }
-.button:focus-visible, .tool:focus-visible, .still:focus-visible, .views button:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; border-radius: 15px; }
+.button, .tool, .views button { --pen: var(--pen-main); --pen-on: var(--pen-main-on); display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3.25rem; margin: 0; padding: 0 0.9rem; border: 12px solid transparent; border-image: var(--pen) 48 fill / 17px stretch; background: none; color: #fff; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition-property: transform; transition-duration: var(--quick); -webkit-tap-highlight-color: transparent; }
+.button:hover, .tool:hover, .views button:hover { border-image-source: var(--pen-on); }
+.button:active, .tool:active, .views button:active { border-image-source: var(--pen-on); transform: translateY(1px) scale(0.985); }
+.button:focus-visible, .tool:focus-visible, .views button:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; border-radius: 15px; }
 .button:hover { color: #fff; } .button svg, .tool svg { width: 1.1em; height: 1.1em; flex: none; }
 .button.quiet { --pen: var(--pen-quiet); --pen-on: var(--pen-quiet-on); color: var(--action); } .button.quiet:hover { color: var(--action-hover); }
 .button.small { min-height: 2.75rem; padding: 0 0.35rem; }
-.tool, .still, .views button { --pen: var(--pen-tool); --pen-on: var(--pen-tool-on); color: var(--ink); } .tool:hover, .still:hover, .views button:hover { color: var(--action-hover); }
+.tool, .views button { --pen: var(--pen-tool); --pen-on: var(--pen-tool-on); color: var(--ink); } .tool:hover, .views button:hover { color: var(--action-hover); }
 /* Can't be used now: gray, still readable, and it doesn't answer the pointer. */
 :is(.button, .tool):is(:disabled, [aria-disabled="true"]) { --pen: var(--pen-off); --pen-on: var(--pen-off); color: var(--pencil); cursor: not-allowed; transform: none; }
 /* Sending: it keeps its color, because the press was heard. */
@@ -59,26 +59,34 @@ button { cursor: pointer; }
 .brand .brand-mark { width: 1.75rem; height: 1.75rem; flex: none; }
 .brand img { width: clamp(6rem, 4.9rem + 4.6vw, 9.6rem); height: auto; }
 .top nav { display: flex; align-items: center; gap: clamp(0.2rem, 1.6vw, 1.4rem); }
-.top nav a:not(.button) { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--ink); font-weight: 600; text-decoration: none; }
-.top nav a:not(.button):hover, .top nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--action); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
+.top-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+.top-links a:hover, .top-links a[aria-current] { text-decoration: underline; text-decoration-color: var(--action); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
 .top .button { min-height: 2.75rem; padding: 0 0.35rem; }
-@media (max-width: 26rem) { .top nav a[href="/design"] { display: none; } .top .button { padding-inline: 0.1rem; } }
+/* On a phone the pages move into the menu. Without a script they stay, because the menu can't open. */
+.top-links { display: flex; gap: clamp(0.2rem, 1.2vw, 1rem); } @media (max-width: 47.9rem) { .has-script .top-links { display: none; } } @media (max-width: 30rem) { .top-links a:not(:first-child) { display: none; } } .top nav { gap: 0.6rem; }
+@media (max-width: 22rem) { .top { padding-left: 0.9rem; padding-right: 0.9rem; gap: 0.5rem; } .top .brand img:last-child { width: 5.2rem; } }
 
-/* Always in the same corner, on every page. */
-.still { position: fixed; z-index: 8; right: max(0.8rem, env(safe-area-inset-right)); bottom: max(0.8rem, env(safe-area-inset-bottom)); min-height: 2.9rem; padding: 0 0.35rem; font-size: 0.95rem; }
-.still svg { width: 0.95rem; height: 0.95rem; } .still .play, .is-still .still .pause { display: none; } .is-still .still .play { display: block; }
-@media (max-width: 36rem) { .still { width: 2.9rem; padding: 0; } .still-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* The menu. The button and the cross sit in the same place, so one finger opens and closes it. */
+.tool.square { width: 2.9rem; min-width: 2.9rem; min-height: 2.9rem; padding: 0; }
+.bars { position: relative; display: block; width: 1.2rem; height: 0.9rem; } .bars b { position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: currentColor; transition: transform 220ms var(--settle); } .bars b:first-child { top: 0.18rem; } .bars b:last-child { bottom: 0.18rem; }
+.is-open .bars b:first-child { transform: translateY(0.18rem) rotate(45deg); } .is-open .bars b:last-child { transform: translateY(-0.18rem) rotate(-45deg); }
+.menu { width: min(27rem, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--canvas); color: var(--ink); opacity: 0; transform: translateX(1.5rem); transition-property: opacity, transform; transition-duration: 180ms; overscroll-behavior: contain; }
+.menu.is-open { opacity: 1; transform: none; transition-duration: 300ms; transition-timing-function: var(--settle); } .menu::backdrop { background: rgb(27 28 31 / 0.32); } html:has(.menu[open]) { overflow: hidden; }
+.menu-in { min-height: 100%; display: flex; flex-direction: column; gap: 2rem; padding: clamp(0.9rem, 2vw, 1.6rem) clamp(1.25rem, 4vw, 3.5rem) 2rem; } .menu-close { align-self: flex-end; }
+.menu-main.stops { --step: 0.35rem; --accent: var(--line-red); } .menu-main > li::before { top: 1.02rem !important; } .menu-main > li:not(:has([aria-current]))::before { transform: scale(0.72); } .menu-main a { display: flex; align-items: center; min-height: 3.4rem; color: var(--ink); font-family: var(--display); font-size: 2rem; line-height: 1.1; text-decoration: none; } .menu-main a:hover, .menu-main [aria-current] { color: var(--action); }
+.motion { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; margin-top: auto; padding-top: 1.1rem; background: var(--rule) 0 0 / 100% 7px no-repeat; cursor: pointer; } .motion b { display: block; } .motion-note { color: var(--pencil); font-size: 1rem; }
+.motion input { appearance: none; flex: none; position: relative; width: 3.5rem; height: 2rem; margin: 0; border: 2px solid var(--pencil); border-radius: 0.95rem 1rem 0.9rem 1rem; background: #fff; cursor: pointer; } .motion input::before { content: ""; position: absolute; left: 0.22rem; top: 0.22rem; width: 1.3rem; height: 1.3rem; border-radius: 48% 52% 50% 46%; background: var(--pencil); transition-property: transform; transition-duration: 220ms; } .motion input:checked { background: var(--action); border-color: var(--action); } .motion input:checked::before { background: #fff; transform: translateX(1.5rem); } .motion:hover input { border-color: var(--action); }
+.menu-quiet { display: flex; flex-wrap: wrap; gap: 0 1.2rem; } .menu-quiet a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--pencil); font-size: 1rem; }
 
-/* The foot of every page is a small station. The trains come and go. The links stay where they are. */
-.foot { margin-top: var(--space-6); padding-bottom: 6rem; }
-.foot .station { height: clamp(13.5rem, 22vw, 20rem); } .foot .station > img { object-position: 50% 50%; }
-.foot-in { display: grid; gap: var(--space-4); padding-top: clamp(2.2rem, 5vw, 4rem); }
-.foot-line { font-family: var(--display); font-size: clamp(2rem, 1.4rem + 2.6vw, 3.7rem); line-height: 1.05; letter-spacing: -0.016em; max-width: 12ch; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 0.1rem 1.6rem; }
-.foot nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration-color: rgb(27 28 31 / 0.35); }
-.foot nav a:hover { color: var(--action); text-decoration-color: currentColor; }
-.foot-main { margin-bottom: 0.6rem; } .foot-main a { font-weight: 600; font-size: 1.2rem; } .foot-in .note { margin-top: 1rem; }
-@media (min-width: 60rem) { .foot-in { grid-template-columns: 1fr 1.1fr; align-items: end; gap: 7vw; } }
+/* The foot of every page: a small station, and below it a directory that never moves. */
+.foot { margin-top: var(--space-6); scroll-margin-top: 0; } .foot .station { height: clamp(13.5rem, 22vw, 20rem); }
+.foot-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem 1.5rem; padding-top: clamp(2.5rem, 5vw, 4.5rem); padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+.foot-brand, .foot-talk, .foot-end { grid-column: 1 / -1; } .foot-brand .brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; } .foot-brand .brand-mark { width: 2.25rem; height: 2.25rem; } .foot-brand .brand img:last-child { width: 9.5rem; }
+.foot-line { margin-top: 0.9rem; font-family: var(--display); font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.5rem); line-height: 1.1; letter-spacing: -0.012em; max-width: 12em; }
+.foot h2 { margin: 0 0 0.5rem; font: 700 1rem/1.4 var(--reading); letter-spacing: 0; } .foot ul a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-size: 1.15rem; text-decoration-color: rgb(27 28 31 / 0.3); } .foot a:not(.button):hover { color: var(--action); text-decoration-color: currentColor; }
+.foot-talk p { max-width: 20rem; margin-bottom: 1rem; }
+.foot-end { display: grid; gap: 0.6rem 2rem; padding-top: 1.6rem; background: var(--rule) 0 0 / 100% 7px no-repeat; color: var(--pencil); } .foot-end nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; } .foot-end nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--pencil); text-decoration: none; } .foot-end nav a:hover { text-decoration: underline; }
+@media (min-width: 60rem) { .foot-in { grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 3.5rem 3.5vw; } .foot-brand, .foot-talk { grid-column: auto; } .foot-end { grid-template-columns: auto auto; justify-content: space-between; align-items: center; } }
 
 /* A list drawn as a line with a stop for each thing. A siding is dashed and ends at the buffers. */
 .stops { --step: 1.35rem; position: relative; display: block; padding-left: 2.6rem !important; }
@@ -135,5 +143,5 @@ button { cursor: pointer; }
 .form-done svg { width: 1.6rem; height: 1.6rem; flex: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-@media (forced-colors: active) { .button, .tool, .still, .views button, .slip { border: 2px solid; border-image: none; } .agree input { appearance: auto; } .sheet { mix-blend-mode: normal; } }
-@media print { .still, .foot .scene, .top nav { display: none; } }
+@media (forced-colors: active) { .button, .tool, .views button, .slip { border: 2px solid; border-image: none; } .agree input { appearance: auto; } .sheet { mix-blend-mode: normal; } }
+@media print { .menu, .foot .scene, .top nav { display: none; } }

@@ -7,6 +7,7 @@ import * as esbuild from "esbuild";
 import * as shape from "./src/shapes.mjs";
 import { LINES } from "./src/art/world.mjs";
 import { SCENES } from "./src/art/scenes.mjs";
+import { CAROUSELS, POSTERS, SHAPES } from "./src/art/posters.mjs";
 import { score } from "./src/score.mjs";
 
 process.chdir(import.meta.dirname);
@@ -24,7 +25,7 @@ function asset(name, body) {
 }
 const named = (text) => text.replace(/\/assets\/[\w-]+(?:\/[\w-]+)*\.(?:webp|svg|png)\b/g, (path) => names[path] ?? fail(`${path} does not exist`));
 function fail(why) { throw new Error(why); }
-for (const file of readdirSync("public/assets")) asset(file, readFileSync("public/assets/" + file));
+for (const entry of readdirSync("public/assets", { recursive: true, withFileTypes: true })) if (entry.isFile()) { const file = `${entry.parentPath}/${entry.name}`.replaceAll("\\", "/"); asset(file.slice("public/assets/".length), readFileSync(file)); }
 cpSync("public/fonts", "dist/fonts", { recursive: true });
 cpSync("public/og", "dist/og", { recursive: true });
 cpSync("public/touch-icon.png", "dist/touch-icon.png");
@@ -44,7 +45,7 @@ async function css(name, before = "") {
 const posts = readdirSync("src/posts").map((file) => ({ slug: file.slice(0, -5), ...load("src/posts/" + file) })).sort((a, b) => b.date.localeCompare(a.date) || order(a) - order(b));
 function order(post) { return ["seat", "count", "signal", "pens"].indexOf(post.art); }
 const glide = posts.map((p) => `.art-${p.art}{view-transition-name:art-${p.art}}`).join("");
-const sheets = { base: await css("base", tokenCss + madeCss), home: await css("home"), blog: await css("blog", glide), design: await css("design") };
+const sheets = { base: await css("base", tokenCss + madeCss), home: await css("home"), blog: await css("blog", glide), design: await css("design"), shots: await css("shots") };
 
 // Scripts. Each page loads the small main file, which brings in only what that page has.
 const bundle = await esbuild.build({ entryPoints: ["src/client/main.mjs"], bundle: true, splitting: true, format: "esm", minify: true, target: ["es2022"], outdir: "dist/assets/js", entryNames: "[name].[hash]", chunkNames: "[name].[hash]", metafile: true, legalComments: "none" });
@@ -63,11 +64,18 @@ const art = (post, more = "") => `<img src="/assets/${post.art}.webp" width="120
 const checks = json("src/checks.json"), result = score(checks), signs = { pass: "Passed", fail: "To fix", untested: "Not tested", "n/a": "Does not apply" };
 const colors = tokens.filter((t) => t.type === "color" && t.value.startsWith("#"));
 const options = (first) => [...colors].sort((a, b) => (b.name === first) - (a.name === first)).map((c) => `<option value="${c.value}">${c.name}</option>`).join("");
+// The Shots page. Without a script every shape is on the page, and each picture opens as it is.
+const forms = [["landscape", "Landscape", 960, 540], ["portrait", "Portrait", 540, 960], ["square", "Square", 640, 640]], slideSize = { landscape: [800, 450], portrait: [360, 640], square: [480, 480] };
+const saver = (job, title, label, small = false) => `<button class="tool save" type="button" data-shot="${esc(JSON.stringify(job))}" data-title="${esc(title)}">${small ? "Save" : label}<span class="hidden-words"> ${esc(title)}</span></button>`;
+const shotPanels = forms.map(([shape, label, w, h]) => `<section class="shot-panel" id="${shape}" role="tabpanel" aria-label="${label}"><h2>${label}</h2><div class="shot-grid is-${shape}">${POSTERS.map((p, i) => `<figure class="shot"><img src="/assets/shots/${p.id}-${shape}.webp" width="${w}" height="${h}" alt="${esc(`Poster. ${p.words}`)}"${i > 1 ? ' loading="lazy"' : ""} /><figcaption><b>${esc(p.name)}</b>${saver({ id: p.id, shape }, `${p.name}, ${label.toLowerCase()}`, "Save", true)}<a class="shot-open" href="/assets/shots/${p.id}-${shape}.webp">Open</a></figcaption></figure>`).join("")}</div></section>`).join("\n  ") +
+  `<section class="shot-panel" id="carousel" role="tabpanel" aria-label="Carousel"><h2>Carousel</h2>${CAROUSELS.map((c) => `<div class="strip-set"><h3>${esc(c.name)}</h3><p>${esc(c.about)}</p>${forms.map(([shape, label]) => `<div class="strip is-${shape}"><div class="strip-top"><h4>${label}</h4>${saver({ id: c.id, shape, slide: "all" }, `${c.name}, ${label.toLowerCase()}, all five slides`, "Save all five")}</div><div class="slides" tabindex="0" role="group" aria-label="${esc(c.name)}, ${label.toLowerCase()}. Scroll sideways to see five slides.">${c.slides.map((words, i) => `<div class="slide"><img src="/assets/shots/${c.id}-${shape}-${i + 1}.webp" width="${slideSize[shape][0]}" height="${slideSize[shape][1]}" alt="${esc(`Slide ${i + 1}. ${words}`)}" loading="lazy" />${saver({ id: c.id, shape, slide: i }, `${c.name}, ${label.toLowerCase()}, slide ${i + 1}`, "Save", true)}</div>`).join("")}</div></div>`).join("")}</div>`).join("")}</section>`;
+if (Object.keys(SHAPES).join() !== forms.map(([s]) => s).join()) fail("The Shots page and src/art/posters.mjs name different shapes.");
 const shared = {
+  shotPanels, shotTabs: [...forms, ["carousel", "Carousel"]].map(([id, label], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i ? "false" : "true"}"${i ? ' tabindex="-1"' : ""}><i class="is-${id}" aria-hidden="true"></i>${label}</button>`).join(""), closeIcon: shape.close,
   email: site.email, source: site.source, owner: site.owner, ownerUrl: site.ownerUrl, consent: esc(agreed), updated: `Updated ${day(site.updated)}`,
   wordmark: '<img src="/assets/wordmark.svg" width="1026" height="194" alt="Windowseat" />', mark: '<img src="/assets/mark.svg" width="64" height="64" alt="The Windowseat mark" />',
   ...Object.fromEntries(Object.values(SCENES).map((s) => [s.name + "Alt", esc(s.alt)])), plusIcon: shape.plus, minusIcon: shape.minus, againIcon: shape.again, bufferIcon: shape.buffer(), askIcon: shape.ask(),
-  tick: shape.tick, cross: shape.cross, pauseIcon: shape.pause, playIcon: shape.play,
+  tick: shape.tick, cross: shape.cross,
   picker: LINES.filter((l) => !l.far && !l.twin && l.id !== "long").map((l) => `<li><button type="button" data-follow="${l.id}">${shape.carriage(l.color)}${l.name}</button></li>`).join(""),
   latest: posts.slice(0, 3).map((p) => `<a href="/blog/${p.slug}">${art(p, ' loading="lazy"')}<h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></a>`).join(""),
   stories: posts.map((p, i) => `<article class="story"><a href="/blog/${p.slug}"><div class="story-art art-${p.art}">${art(p, i > 1 ? ' loading="lazy"' : ' fetchpriority="auto"')}</div><div class="story-words"><p class="note">${esc(p.topic)} · ${day(p.date)}</p><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p><span class="story-read">Read the note</span></div></a></article>`).join(""),
@@ -89,7 +97,7 @@ function page(path, meta, body) {
   const html = fillIn(layout, { ...shared, title: esc(meta.title), description: esc(meta.description), canonical: url, kind: meta.kind ?? "website", robots: meta.hidden ? '<meta name="robots" content="noindex" />' : "",
     preview: site.origin + preview, previewAlt: "A hand drawn train on a paper railway map, with the name Windowseat.", canvas: colors.find((c) => c.name === "paper").value, displayFont: "/fonts/hammersmith-one.woff2",
     styles: ["base", ...(meta.styles ?? [])].map((s) => `<link rel="stylesheet" href="${sheets[s]}" />`).join("\n    "), scripts: `<script type="module" src="${main}"></script>`,
-    schema: JSON.stringify(schema).replaceAll("<", "\\u003c"), bodyClass: meta.bodyClass ?? "", nav: links(site.nav, here), footNav: links(site.nav, here), policies: links(site.policies, here), main: fillIn(body, shared) });
+    schema: JSON.stringify(schema).replaceAll("<", "\\u003c"), bodyClass: meta.bodyClass ?? "", nav: links(site.nav, here), menuLinks: links([["/", "Home"], ...site.nav, ["/#wishlist", "Wishlist"]], here === "/index" ? "/" : here).replace(/<a /g, "<li><a ").replace(/<\/a>/g, "</a></li>"), policies: links(site.policies, here), main: fillIn(body, shared) });
   put(`dist/${path}.html`, named(outward(html)).replace(/\n\s*\n/g, "\n"));
   if (!meta.hidden) pages.push({ path, url, ...meta });
 }

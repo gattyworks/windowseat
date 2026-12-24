@@ -6,6 +6,8 @@ try { choice = localStorage.getItem(KEY); } catch { /* Storage can be turned off
 
 // A saved choice wins. Without one, the reader's system setting decides.
 export const still = () => (choice === "still" ? true : choice === "moving" ? false : less.matches);
+// Does the device itself ask for less motion?
+export const asked = () => less.matches;
 export const clock = { rate: 12 };
 const parts = new Set(), listeners = new Set();
 let running = 0, last = 0, due = 0;

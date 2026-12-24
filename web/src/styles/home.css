@@ -16,7 +16,7 @@
 .ride:has(.ride-stage.is-live) .hero-map img { visibility: hidden; }
 .map-tools { grid-area: map; align-self: end; justify-self: start; position: relative; z-index: 2; display: none; flex-wrap: wrap; gap: 0.4rem; padding: 0 0 max(0.9rem, env(safe-area-inset-bottom)) 0.9rem; }
 .has-script .map-tools { display: flex; }
-.tool { min-height: 2.9rem; min-width: 2.9rem; padding: 0 0.3rem; } .tool.square { width: 2.9rem; padding: 0; }
+.tool { min-height: 2.9rem; min-width: 2.9rem; padding: 0 0.3rem; }
 .picker { display: none; }
 .follow { grid-area: map; align-self: end; justify-self: start; z-index: 3; margin: 0 0.9rem 4.4rem; max-width: calc(100% - 1.8rem); padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; }
 .follow-text { font-weight: 600; min-width: min(15rem, 100%); }
@@ -31,7 +31,7 @@
   .hero-copy { gap: 1.5rem; padding: clamp(8rem, 23vh, 14rem) 0 0 clamp(1.25rem, 4vw, 3.5rem); } .hero h1 { font-size: clamp(2.5rem, 0.7rem + 3.7vw, 5.2rem); max-width: 7.4em; }
   .hero-copy p { font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); max-width: 25rem; }
   .hero-map { margin-top: 4.6rem; } .hero-map img { -webkit-mask-image: linear-gradient(to right, transparent, #000 17%); mask-image: linear-gradient(to right, transparent, #000 17%); }
-  .map-tools { justify-self: end; padding: 0 clamp(12rem, 16vw, 15rem) 0.9rem 0; } .map-tools [data-any] { display: none; }
+  .map-tools { justify-self: end; padding: 0 clamp(1.25rem, 4vw, 3.5rem) 1.4rem 0; } .map-tools [data-any] { display: none; }
   .picker { grid-area: picker; display: block; align-self: end; padding: 2rem 0 2.2rem clamp(1.25rem, 4vw, 3.5rem); } .picker h2 { font: 600 1rem/1.4 var(--reading); letter-spacing: 0; margin-bottom: 0.2rem; }
   .picker ul { display: flex; flex-wrap: wrap; gap: 0 1.1rem; max-width: 30rem; }
   .picker button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.2rem; border: 0; background: none; white-space: nowrap; text-decoration: underline transparent 2px; text-underline-offset: 0.35em; }
@@ -40,7 +40,7 @@
   .leg { align-items: center; padding: 0 clamp(1.25rem, 6vw, 6rem); } .leg .slip { max-width: min(27rem, 33vw); padding: 0.9rem 1rem; } .leg:last-child { padding-bottom: 0; }
 }
 @media (max-height: 44rem) and (max-width: 53.74rem) { .hero { padding-top: 4rem; } .hero-copy { gap: 0.55rem; } .hero h1 { font-size: 2.05rem; } }
-@media (max-height: 32rem) and (min-width: 36rem) { .hero-copy { padding-top: 4.6rem; gap: 0.6rem; } .hero h1 { font-size: 2.1rem; } .picker { display: none; } .map-tools [data-any] { display: inline-flex; } .map-tools { padding-right: 4.6rem; } .leg .slip { max-width: 38vw; } }
+@media (max-height: 32rem) and (min-width: 36rem) { .hero-copy { padding-top: 4.6rem; gap: 0.6rem; } .hero h1 { font-size: 2.1rem; } .picker { display: none; } .map-tools [data-any] { display: inline-flex; } .leg .slip { max-width: 38vw; } }
 
 .section { padding-top: var(--space-6); }
 

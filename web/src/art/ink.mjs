@@ -181,6 +181,9 @@ export function cars(path, s, k = 1, count = CAR.cars) {
 // The leading carriage has a rounded nose with a curved windscreen, so you can see which way a train is going.
 export const nose = (seed, way = 1) => block(CAR.long, CAR.wide, 3.6, seed).map(([x, y]) => { const f = clamp((x * way - 6) / (CAR.long / 2 - 6)); return [x + way * 2.6 * f * (1 - (2 * y / CAR.wide) ** 2), y * (1 - 0.34 * f * f)]; });
 export const screen = (seed, way = 1) => { const j = random(seed + 9), at = (t, w) => [way * (13.6 + w - 3.4 * t * t) + (j() - 0.5) * 0.4, t * 5.2 + (j() - 0.5) * 0.4], t = [-1, -0.6, -0.2, 0.2, 0.6, 1]; return [...t.map((v) => at(v, 1.1)), ...t.reverse().map((v) => at(v, -1.1))]; };
+// A round press of the pen as an outline, and a way to put any outline somewhere else.
+export const press = (x, y, r, seed) => { const next = random(seed); return Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.283, k = r * (0.88 + next() * 0.24); return [x + Math.cos(a) * k, y + Math.sin(a) * k]; }); };
+export const move = (poly, x, y) => poly.map(([a, b]) => [a + x, b + y]);
 export function carriage(ctx, { x, y, a }, color, seed, { k = 1, cab = 0, full = null, fine = false } = {}) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
