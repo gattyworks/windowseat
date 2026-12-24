@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
 
-const files = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
+const files = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).replaceAll("\\", "/"));
 const built = files("dist"), read = (path) => readFileSync(path, "utf8"), site = JSON.parse(read("src/site.json")), tokens = JSON.parse(read("src/tokens.json"));
 const pages = built.filter((f) => f.endsWith(".html")).map((file) => ({ file, html: read(file), doc: new JSDOM(read(file)).window.document }));
 const hidden = (doc) => doc.querySelector('meta[name="robots"]');
