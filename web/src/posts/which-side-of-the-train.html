@@ -1,0 +1,24 @@
+<!-- { "title": "Which side of the train has the better window?", "summary": "Two questions settle it: where the sun will be, and where the water is. With a small tool that works out the shady side.", "topic": "Before you board", "date": "2026-12-24", "art": "seat", "tool": true } -->
+<p>For an easy view, sit on the shady side. For warmth in winter, sit in the sun. To know which is which, you need the direction of the train and the time of day.</p>
+<p>A morning train from Bengaluru to Mysuru runs roughly south-west. The morning sun comes from the east, so it is behind you and to the left. The right side has the shade, and glass in the shade is much easier to look through.</p>
+<h2>Find the shady side</h2>
+<form class="slip tool" data-seat-side hidden>
+  <h3>Sun or shade</h3>
+  <div class="tool-fields">
+    <label>The train goes<select class="field" name="heading"><option value="0">North</option><option value="45">North-east</option><option value="90">East</option><option value="135">South-east</option><option value="180">South</option><option value="225" selected>South-west</option><option value="270">West</option><option value="315">North-west</option></select></label>
+    <label>Time of day<select class="field" name="time"><option value="morning">Morning</option><option value="midday">Midday</option><option value="evening">Evening</option></select></label>
+    <label>Half of the world<select class="field" name="half"><option value="north">North</option><option value="south">South</option></select></label>
+  </div>
+  <output aria-live="polite"></output>
+</form>
+<div class="table" tabindex="0" role="region" aria-label="Sunny side by direction"><table><thead><tr><th scope="col">Train goes</th><th scope="col">Sun in the morning</th><th scope="col">Sun in the evening</th></tr></thead><tbody>
+<tr><th scope="row">North</th><td>Right</td><td>Left</td></tr><tr><th scope="row">South</th><td>Left</td><td>Right</td></tr><tr><th scope="row">East</th><td>Ahead</td><td>Behind</td></tr><tr><th scope="row">West</th><td>Behind</td><td>Ahead</td></tr></tbody></table></div>
+<p>At midday the sun is in the south for most of the northern half of the world, and in the north for most of the southern half. Close to the equator it can be nearly overhead, and then the side matters little.</p>
+<h2>How do I know which way the train goes?</h2>
+<p>Put your start and your destination on any map and look at the line between them. That is enough for the whole trip. Railways bend, so the sun will change sides for a few minutes at a time.</p>
+<p>In Windowseat, Window View shows a direction such as “Heading SW”. It comes from our drawn route and not from the real track, so treat it as a rough guide.</p>
+<h2>Is there something to see on one side?</h2>
+<p>Look at the same map again. If the railway follows a coast, a river or a lake, note which side the water is on as you travel. A view of water is worth some sun in your eyes.</p>
+<p>Hills need more care. When a line runs along a slope, one side looks down into the valley and the other looks at a wall of rock.</p>
+<h2>Three things that spoil the plan</h2>
+<ol><li><strong>The train can turn around.</strong> At some stations it leaves the way it came in. Left becomes right for the rest of the trip.</li><li><strong>Your seat may face backward.</strong> Left and right here always mean facing the way the train goes.</li><li><strong>Not every seat has a window.</strong> Some have a wall panel beside them. If you can’t choose from a picture, ask someone who rides that line.</li></ol>

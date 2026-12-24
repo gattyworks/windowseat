@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "windowseat",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "trains.abhiigatty.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only the wishlist runs code. Every page is a plain file.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "WISHLIST",
+      "database_name": "windowseat-wishlist",
+      "database_id": "4f89f39c-e5f9-41cd-84cd-393bb5162350",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Counted per visitor address and per Cloudflare location. The address is not stored.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } }],
+  // The most new addresses in 24 hours. Raise it before a big announcement.
+  "vars": { "DAILY_LIMIT": "1000" },
+  // Errors only. A log line for each request would hold visitor addresses.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

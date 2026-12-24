@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    {{robots}}
+    <link rel="canonical" href="{{canonical}}" />
+    <meta property="og:type" content="{{kind}}" />
+    <meta property="og:site_name" content="Windowseat" />
+    <meta property="og:url" content="{{canonical}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:image" content="{{preview}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{previewAlt}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="{{canvas}}" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Windowseat blog" href="/feed.xml" />
+    <link rel="preload" href="{{displayFont}}" as="font" type="font/woff2" crossorigin />
+    {{styles}}
+    {{scripts}}
+    <script type="application/ld+json">{{schema}}</script>
+  </head>
+  <body class="{{bodyClass}}">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Windowseat, home">{{wordmark}}</a>
+      <nav aria-label="Main">{{nav}}<a class="button" href="/#wishlist">Wishlist</a></nav>
+    </header>
+    {{main}}
+    <footer class="foot">
+      <div class="scene" data-scene="strip" aria-hidden="true"></div>
+      <div class="wrap foot-in">
+        <p class="foot-line">Put the phone down for a while.</p>
+        <div>
+          <nav class="foot-main" aria-label="Pages"><a href="/">Home</a>{{footNav}}<a href="mailto:{{email}}">Email us</a><a href="{{source}}">Source code</a></nav>
+          <nav aria-label="Policies">{{policies}}</nav>
+          <p class="note">Made by <a href="{{ownerUrl}}">{{owner}}</a>. The places in the drawings are made up.</p>
+        </div>
+      </div>
+    </footer>
+    <button class="still" type="button" hidden>{{pauseIcon}}{{playIcon}}<span class="still-word">Pause drawings</span></button>
+  </body>
+</html>
