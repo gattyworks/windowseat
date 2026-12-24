@@ -69,3 +69,14 @@ test("the kit opens, and its license note comes first", () => {
   const zip = readFileSync("dist/windowseat-kit.zip"); assert.equal(zip.readUInt32LE(0), 0x04034b50); assert.equal(zip.subarray(30, 46).toString(), "READ-ME-FIRST.md"); assert.equal(zip.readUInt32LE(zip.length - 22), 0x06054b50); assert.equal(zip.readUInt16LE(zip.length - 12), 18);
 });
 test("no private address or reference file slipped in", () => { for (const f of built) { assert.ok(!/\.(mp4|mov|webm)$/i.test(f) && !/reel|contact-sheet/i.test(f), f); if (/\.(html|js|txt|json|xml|css)$/.test(f)) assert.ok(!/@gmail\.com|instagram/i.test(read(f)), f); } });
+test("the paper and every still picture are neutral, with no yellow or cream left", async () => {
+  const { createCanvas, loadImage } = await import("@napi-rs/canvas"), css = files("src/styles").map(read).join("\n"), corner = async (file) => { const img = await loadImage(readFileSync(file)), c = createCanvas(img.width, img.height), x = c.getContext("2d"); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height); };
+  for (const [name, t] of Object.entries(tokens.plain)) if (["paper", "slip", "tint"].includes(name)) { const [r, , b] = [1, 3, 5].map((i) => parseInt(t.$value.slice(i, i + 2), 16)); assert.ok(b >= r && b - r < 8, name); }
+  for (const hex of css.match(/#[0-9a-f]{6}\b/gi) ?? []) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); assert.ok(r < 200 || b >= r - 2, `${hex} is warm`); assert.ok(g >= 0); }
+  for (const file of built.filter((f) => /\.(webp|jpg|png)$/.test(f))) {
+    const { data } = await corner(file); let warm = 0, light = 0, sum = 0;
+    // Look only at bare paper: nearly white dots. Their red and blue must agree.
+    for (let i = 0; i < data.length; i += 4 * 7) { const [r, g, b, a] = data.subarray(i, i + 4); if (a > 250 && Math.min(r, g, b) > 236) { light++; sum += r - b; if (r - b > 9) warm++; } }
+    assert.ok(light > 100, file); assert.ok(Math.abs(sum / light) < 1.2 && warm / light < 0.02, `${file}: ${(sum / light).toFixed(2)}, ${warm} of ${light}`);
+  }
+});

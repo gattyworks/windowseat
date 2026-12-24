@@ -2,22 +2,19 @@
 // Every shape is made here from numbers. Nothing is traced and there are no picture files.
 // It runs in the browser and in Node, so the live art and the still pictures match.
 
+// Ink on white paper. Nothing warms the page except the drawing itself.
 export const PAL = {
-  ink: "#231b17", red: "#c03a38", blue: "#2f6094", green: "#16875a", teal: "#1a8993",
-  plum: "#7b5688", orange: "#cd7624", ochre: "#a98337", leaf: "#5f8f36", berry: "#a42463",
-  slate: "#77777a", water: "#86ab98", paper: "#eadfca",
+  ink: "#1b1c1f", red: "#cb3339", blue: "#2a62a6", green: "#0e8a5b", teal: "#128f9e",
+  plum: "#7c5296", orange: "#db7419", ochre: "#b18a2c", leaf: "#5f9834", berry: "#b02068",
+  slate: "#7c8087", water: "#8dbcb4", paper: "#ffffff",
 };
 // Carriages are the same pen pressed twice, so they are one step deeper than their line.
 export const DEEP = {
-  red: "#a92b2e", blue: "#275280", green: "#0f7049", teal: "#147681", plum: "#674574",
-  orange: "#b96618", ochre: "#8e6c28", leaf: "#4c7828", berry: "#871a50", slate: "#5f5f63",
+  red: "#b0242c", blue: "#1f4d8a", green: "#0a7049", teal: "#0c7584", plum: "#65407f",
+  orange: "#c0600c", ochre: "#937019", leaf: "#4a7e23", berry: "#921354", slate: "#62666d",
 };
-
-// Ink sits on paper by multiplying with it, which makes it darker. This lifts each color first,
-// so what you see on the paper is the color named above.
-const lift = (hex) => "#" + [1, 3, 5].map((i) => Math.min(255, Math.round((parseInt(hex.slice(i, i + 2), 16) * 255) / parseInt(PAL.paper.slice(i, i + 2), 16))).toString(16).padStart(2, "0")).join("");
-export const INK = Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, lift(v)]));
-export const PRESSED = Object.fromEntries(Object.entries(DEEP).map(([k, v]) => [k, lift(v)]));
+// The page multiplies each drawing onto its paper. White paper leaves every color as it is.
+export const INK = PAL, PRESSED = DEEP;
 
 export function random(seed) {
   let a = seed >>> 0;
@@ -181,32 +178,40 @@ export function cars(path, s, k = 1, count = CAR.cars) {
     return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   });
 }
-export function carriage(ctx, { x, y, a }, color, seed, { k = 1, cab = 0, full = null } = {}) {
+export function carriage(ctx, { x, y, a }, color, seed, { k = 1, cab = 0, full = null, fine = false } = {}) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
   ctx.fillStyle = PRESSED[color] ?? color;
   trace(ctx, block(CAR.long, CAR.wide, 3.6, seed)); ctx.fill();
+  if (fine) {
+    // Up close a marker leaves streaks along the car, and now and then a slit where the paper was missed.
+    const next = random(seed * 31 + 5);
+    ctx.fillStyle = "#000"; ctx.globalAlpha *= 0.07;
+    for (let i = 0; i < 3; i++) { const l = 9 + next() * 16, sx = (next() - 0.5) * 14, sy = (next() - 0.5) * 13; trace(ctx, block(l, 0.9 + next(), 0.4, seed + i * 7, 0.22).map(([px, py]) => [px + sx, py + sy])); ctx.fill(); }
+    ctx.globalAlpha /= 0.07; ctx.fillStyle = "#fff";
+    for (let i = 0; i < 2; i++) { const show = next() < 0.42, sx = (next() - 0.5) * 20, sy = (next() - 0.5) * 9, l = 2.2 + next() * 4; if (show) { trace(ctx, block(l, 0.7, 0.25, seed + i * 11, 0.24, 0.9).map(([px, py]) => [px + sx, py + sy])); ctx.fill(); } }
+  }
   if (cab) { // The driver's window is bare paper.
     ctx.fillStyle = "#fff";
     trace(ctx, block(2.1, 10.5, 0.6, seed + 9, 0.3).map(([px, py]) => [px + cab * (CAR.long / 2 - 4), py])); ctx.fill();
   }
   if (full) {
     ctx.fillStyle = PAL.ink; ctx.beginPath();
-    for (let i = 0; i < 8; i++) if (full[i]) { const [sx, sy] = seat(i); dot(ctx, sx - cab * 1.2, sy, 1.95, seed + i * 13); }
+    for (let i = 0; i < 8; i++) if (full[i]) { const [sx, sy] = seat(i); const j = random(seed * 3 + i * 17); dot(ctx, sx - cab * 1.2 + (j() - 0.5) * 0.5, sy + (j() - 0.5) * 0.5, 1.95, seed + i * 13); }
     ctx.fill();
   }
   ctx.restore();
 }
 
 // Watercolor: a pale fill, a darker rim where the pigment dried, and a few pools.
-export function wash(ctx, poly, color = INK.water, { alpha = 0.56, rim = 0.3, width = 2.4, seed = 1 } = {}) {
+export function wash(ctx, poly, color = INK.water, { alpha = 0.56, rim = 0.3, width = 2.4, seed = 1, pools = 9 } = {}) {
   ctx.save();
   trace(ctx, poly);
   ctx.fillStyle = color; ctx.globalAlpha = alpha; ctx.fill();
   ctx.clip();
   const [x0, y0, x1, y1] = box(poly), next = random(seed), size = Math.min(220, Math.max(x1 - x0, y1 - y0) * 0.3);
   ctx.globalAlpha = 0.07;
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < pools; i++) {
     const cx = mix(x0, x1, next()), cy = mix(y0, y1, next()), r = size * (0.25 + next() * 0.5);
     ctx.fillStyle = i % 3 ? color : "#fff";
     trace(ctx, Array.from({ length: 26 }, (_, k) => { const a = (k / 26) * 6.283, q = r * (0.9 + next() * 0.16); return [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; }));

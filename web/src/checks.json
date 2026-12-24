@@ -44,12 +44,12 @@
         {
           "what": "Text has enough contrast in each theme",
           "status": "pass",
-          "evidence": "A test measures all six text colors on both papers. The lowest is 5.85 to 1."
+          "evidence": "A test measures all six text colors on both papers. The lowest is 6.81 to 1."
         },
         {
           "what": "Two colors can be compared",
           "status": "pass",
-          "evidence": "A test ran the tool: ink on paper gives 12.82 to 1."
+          "evidence": "A test ran the tool: ink on paper gives 17.04 to 1."
         },
         {
           "what": "Every font loads",

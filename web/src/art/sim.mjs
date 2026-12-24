@@ -3,13 +3,13 @@
 import { random, cars, seat, clamp, CAR } from "./ink.mjs";
 
 export const TICK = 1 / 12;
-const PULL = 20, TOP = 50, WALK = 25;
+const WALK = 25;
 
 export function simulate(world, seed = 8) {
   const rnd = random(seed), people = [], trains = [];
   const place = (stop) => {
     // A loose group beside the train, longer than it is deep.
-    const along = (rnd() - 0.5) * 104, out = -7 + rnd() * rnd() * 46;
+    const along = (rnd() - 0.5) * (stop.wide ?? 104), out = -7 + rnd() * rnd() * (stop.deep ?? 46);
     return [stop.px + Math.cos(stop.a) * along - Math.sin(stop.a) * out * stop.side, stop.py + Math.sin(stop.a) * along + Math.cos(stop.a) * out * stop.side];
   };
   for (const line of world.lines) {
@@ -21,14 +21,14 @@ export function simulate(world, seed = 8) {
     if (line.quiet || stops.length < 2) continue; // a line on its own is only a drawing
     const here = Math.floor(rnd() * stops.length), dir = here === stops.length - 1 ? -1 : 1;
     const k = line.k ?? 1, count = line.cars ?? CAR.cars, long = (count * CAR.long + (count - 1) * CAR.gap) * k;
-    const train = { line, stops, k, count, long, seats: Array(count * CAR.seats).fill(null), dir, next: here, s: stops[here].s, v: 0, dwell: 10 + Math.floor(rnd() * 50) };
+    const train = { line, stops, k, top: (line.top ?? 50) * k, pull: line.pull ?? 20, count, long, seats: Array(count * CAR.seats).fill(null), dir, next: here, s: stops[here].s, v: 0, dwell: 10 + Math.floor(rnd() * 50) };
     // Most trains begin somewhere between two stops, so the first frame is already busy.
-    if (rnd() < 0.62) { train.next = here + dir; train.s += (stops[here + dir].s - train.s) * (0.2 + rnd() * 0.5); train.dwell = 0; train.v = TOP * 0.8; }
+    if (line.start !== undefined) { train.next = here + dir; train.s += (stops[here + dir].s - train.s) * line.start; train.dwell = 0; train.v = train.top; } else if (rnd() < 0.62) { train.next = here + dir; train.s += (stops[here + dir].s - train.s) * (0.2 + rnd() * 0.5); train.dwell = 0; train.v = train.top * 0.8; }
     for (let i = 0; i < train.seats.length; i++) if (rnd() < 0.55) { const p = { x: 0, y: 0, stop: null, train, seat: i, going: 0, wait: 0, seed: people.length + 1 }; people.push(p); train.seats[i] = p; }
     trains.push(train);
   }
 
-  function open(train) {
+  function open(train, soon = false) {
     const stop = train.stops[train.next], end = train.next === 0 || train.next === train.stops.length - 1;
     train.seats.forEach((p, i) => {
       if (!p || p.going || rnd() > (end ? 0.75 : 0.4)) return;
@@ -43,9 +43,9 @@ export function simulate(world, seed = 8) {
       const free = train.seats.map((q, i) => (q ? null : i)).filter((i) => i !== null);
       if (!free.length) return;
       const near = free.map((i) => { const [x, y] = seatAt(train, i); return [Math.hypot(x - p.x, y - p.y) + rnd() * 14, i]; }).sort((a, b) => a[0] - b[0])[0][1];
-      train.seats[near] = p; p.train = train; p.seat = near; p.going = 2; p.wait = 14 + Math.floor(rnd() * 26);
+      train.seats[near] = p; p.train = train; p.seat = near; p.going = 2; p.wait = soon ? 5 + Math.floor(rnd() * 24) : 14 + Math.floor(rnd() * 26);
     });
-    train.dwell = 62 + Math.floor(rnd() * 26);
+    train.dwell = soon ? 52 : stop.dwell ?? 62 + Math.floor(rnd() * 26);
   }
   function seatAt(train, i) {
     const car = cars(train.line.path, train.s, train.k, train.count)[Math.floor(i / CAR.seats)], [sx, sy] = seat(i % CAR.seats, train.k), c = Math.cos(car.a), n = Math.sin(car.a);
@@ -63,7 +63,7 @@ export function simulate(world, seed = 8) {
         continue;
       }
       const left = Math.abs(t.stops[t.next].s - t.s);
-      t.v = Math.min(TOP * t.k, t.v + PULL * TICK, Math.sqrt(2 * PULL * left) + 0.8);
+      t.v = Math.min(t.top, t.v + t.pull * TICK, Math.sqrt(2 * t.pull * left) + 0.8);
       if (left <= t.v * TICK) { t.s = t.stops[t.next].s; t.v = 0; open(t); } else t.s += Math.sign(t.stops[t.next].s - t.s) * t.v * TICK;
     }
     for (const p of people) {
@@ -84,7 +84,16 @@ export function simulate(world, seed = 8) {
     p.x += (dx / d) * m + (rnd() - 0.5) * 0.5; p.y += (dy / d) * m + (rnd() - 0.5) * 0.5;
     return false;
   }
-  return { people, trains, step, seatAt };
+  // Puts one train at one stop with its doors about to open. The first scene starts here.
+  function lead(line, stop, onward) {
+    const t = trains.find((q) => q.line.id === line);
+    for (const p of people) if (p.going === 2 && p.train === t) { p.going = 0; p.wait = 0; }
+    t.next = t.stops.findIndex((q) => q.id === stop); t.s = t.stops[t.next].s; t.v = 0; t.dir = onward;
+    // Most seats are free, so there is room to watch people board.
+    t.seats.forEach((p, i) => { if (p && i % 3) { t.seats[i] = null; p.train = null; p.seat = -1; p.stop = t.stops[t.next]; p.going = 0; [p.x, p.y] = place(p.stop); p.tx = p.x; p.ty = p.y; } });
+    open(t, true); return t;
+  }
+  return { people, trains, step, seatAt, lead };
 }
 
 // The train that the reader takes south. Its place depends only on how far the story is,

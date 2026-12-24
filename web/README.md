@@ -35,6 +35,7 @@ npm run build
 - `src/tokens.json`: colors, type, space and time.
 - `worker`, `migrations`: the wishlist.
 - `public`: fonts and still pictures. `npm run art` makes the pictures again after the drawing code changes.
+- [docs/renders](docs/renders): before and after sheets of the second design pass.
 - [DESIGN.md](DESIGN.md): the reasons. [docs/deploy.md](docs/deploy.md): how it goes live. [docs/playbook.md](docs/playbook.md): what is done and what is not.
 
 ## Rights

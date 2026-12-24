@@ -53,7 +53,7 @@ export function drawInk(ctx, world, sim, cam, w, h, dpr, frame, ride = null) {
     if (m.s - half > 14) { trace(ctx, stroke(path, m.s - half - 11, m.s - half, wide, 3)); ctx.fill(); }
     if ((!m.ride || m.ride.solid) && m.s + half < path.length - 14) { trace(ctx, stroke(path, m.s + half, m.s + half + 11, wide, 4)); ctx.fill(); }
   }
-  for (const m of moving) carriages(ctx, m, frame);
+  for (const m of moving) carriages(ctx, m, frame, cam.z * dpr * m.k > 1.3);
 
   // Everyone who is on foot.
   ctx.fillStyle = INK.ink; ctx.globalAlpha = 1; ctx.beginPath();
@@ -65,12 +65,12 @@ export function drawInk(ctx, world, sim, cam, w, h, dpr, frame, ride = null) {
   if (ride) for (const [x, y, s] of ride.walkers) dot(ctx, x, y, 2.05, s + (Math.floor((frame + s) / 3) % 3) * 101);
   ctx.fill(); ctx.restore();
 }
-function carriages(ctx, m, frame) {
+function carriages(ctx, m, frame, fine) {
   const boil = Math.floor(frame / 2) % 3;
   m.cars.forEach((car, i) => {
     const dir = m.t ? m.t.dir : 1, last = m.cars.length - 1, cab = (dir > 0 ? i === last : i === 0) ? dir : 0;
     const full = m.t ? m.t.seats.slice(i * CAR.seats, (i + 1) * CAR.seats).map((p) => p && !p.going) : m.ride.full.slice(i * CAR.seats, (i + 1) * CAR.seats);
-    carriage(ctx, car, m.line.color, m.line.path.length + i * 17 + boil * 5, { cab, full, k: m.k });
+    carriage(ctx, car, m.line.color, m.line.path.length + i * 17 + boil * 5, { cab, full, k: m.k, fine });
   });
 }
 // The reader's line: solid ink where the train has been, a light row of dashes where it is going.

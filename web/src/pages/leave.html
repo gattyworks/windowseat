@@ -1,7 +1,8 @@
 <!-- { "title": "Leave the wishlist · Windowseat", "description": "Remove your email address from the Windowseat wishlist." } -->
-<main id="content" class="page wrap">
+<main id="content" class="page wrap leave in-blue">
   <div class="page-head"><h1>Leave the wishlist</h1><p class="lead">Write the address you joined with. We delete it at once.</p></div>
-  <div class="slip prose">
+  <div class="scene leave-art" data-scene="off"><img src="/assets/off.webp" width="840" height="600" alt="{{offAlt}}" /></div>
+  <div class="slip">
     <form class="list-form" data-list action="/api/leave" method="post">
       <div><label class="field-name" for="email">Email address</label>
         <input class="field" id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="none" maxlength="254" required aria-describedby="email-problem" />
