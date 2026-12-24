@@ -30,5 +30,3 @@ artifacts/
 *.njsproj
 *.sln
 *.sw?
-
-.wrangler/
